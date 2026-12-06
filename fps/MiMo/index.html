@@ -6830,7 +6830,7 @@ function updateViewmodel(dt,t){
  knife.visible=P.cur===2||(mt<1&&P.quickMelee);
  if(P.quickMelee&&mt<1&&P.cur!==2){const e=Math.sin(mt*Math.PI);knife.position.set(.05-.15*e,-.02+.02*e,-.05-.12*e);knife.rotation.set(.2,.25+1.1*e,-.35-.6*e);}else{knife.position.set(0,0,0);knife.rotation.set(.2,.25,-.35);}
  {const tt=(Game.t-P.throwT)/.45;if(tt<1){const e=Math.sin(tt*Math.PI);py-=.22*e;rx-=.5*e;}}
- vmRoot.position.set(px,py,pz);vmRoot.rotation.set(rx,ry,rz);
+ rx+=(P.pitch||0)*.4;vmRoot.position.set(px,py,pz);vmRoot.rotation.set(rx,ry,rz);
  if(P.cur===2&&!(P.quickMelee&&mt<1))vmRoot.position.set(px,py,pz);
  // light the viewmodel like the world: sun direction in view space, dimmed when standing in shadow
  const sv=SUN_DIR.clone().transformDirection(camera.matrixWorldInverse);vmSun.position.copy(sv);vmSun.target.position.set(0,0,0);
