@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>货柜突击 — 选择分支</title>
+<meta name="description" content="货柜突击 FPS — 选择 Claude 分支或 MiMo 分支进入战区。">
+<style>
+/* ==========================================================================
+   TWO-INK PRESS SHEET — 货柜突击分支选择（FPS 00）
+   与应用中心同一套双色印张：0 圆角 / 无阴影 / 无渐变 / 无循环动效
+   ========================================================================== */
+
+:root {
+    --paper:      #f2ece0;
+    --paper-tint: #e7dfcd;
+    --ink:        #191512;
+    --vermilion:  #e23c1d;
+    --ink-dim:    #a49b8a;
+    --rule:       #c9c0ae;
+
+    --cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+    --press: cubic-bezier(.4, 0, .2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; border-radius: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--cjk);
+    -webkit-font-smoothing: antialiased;
+}
+:focus-visible { outline: 2px solid var(--vermilion); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; clip: rect(0 0 0 0); overflow: hidden; white-space: nowrap; }
+
+.slug {
+    font-family: var(--mono);
+    text-transform: uppercase;
+    letter-spacing: .14em;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.stage { position: fixed; inset: 0; }
+.sheet {
+    position: absolute; left: 50%; top: 50%;
+    width: 1440px; height: 900px;
+    transform: translate(-50%, -50%) scale(var(--scale, 1));
+    transform-origin: center center;
+    background: var(--paper);
+    overflow: hidden;
+}
+
+/* 印张装置 */
+.ink-edge {
+    position: absolute; left: 0; top: -8px; bottom: -8px;
+    width: 8px; background: var(--ink); z-index: 40;
+}
+.hazard {
+    position: absolute; right: 0; top: -8px; bottom: -8px;
+    width: 8px; z-index: 40;
+    background: repeating-linear-gradient(45deg,
+        var(--ink) 0 5px, var(--paper) 5px 10px);
+}
+.reg { position: absolute; width: 14px; height: 14px; z-index: 41; pointer-events: none; }
+.reg::before, .reg::after { content: ""; position: absolute; background: var(--ink); }
+.reg::before { left: 0; right: 0; top: 50%; height: 1px; }
+.reg::after  { top: 0; bottom: 0; left: 50%; width: 1px; }
+
+.trim-cm { position: absolute; width: 14px; height: 14px; z-index: 41; pointer-events: none; }
+.trim-cm.tl { left: -7px;   top: -7px;    border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.trim-cm.tr { right: -7px;  top: -7px;    border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.trim-cm.bl { left: -7px;   bottom: -7px; border-left: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.trim-cm.br { right: -7px;  bottom: -7px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+
+.cm { position: absolute; width: 12px; height: 12px; pointer-events: none; }
+.cm.tl { left: -8px;  top: -8px;    border-left: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.cm.tr { right: -8px; top: -8px;    border-right: 1px solid var(--ink); border-top: 1px solid var(--ink); }
+.cm.bl { left: -8px;  bottom: -8px; border-left: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+.cm.br { right: -8px; bottom: -8px; border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); }
+
+.crease { position: absolute; left: 28px; right: 28px; height: 0; border-top: 1px dashed var(--rule); z-index: 5; }
+.crease .rn {
+    position: absolute; left: 0; top: 6px;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: .14em; color: var(--rule);
+}
+.crease.v { left: auto; right: auto; width: 0; border-top: none; border-left: 1px dashed var(--rule); }
+.crease.v .rn { left: 8px; top: 0; }
+
+/* 顶栏 */
+.rail {
+    position: absolute; left: 28px; right: 28px; top: 20px; height: 62px;
+    display: flex; align-items: center; gap: 28px;
+    border-bottom: 1px solid var(--ink);
+    z-index: 30;
+}
+.rail__name { font-weight: 900; font-size: 19px; letter-spacing: -0.03em; white-space: nowrap; }
+.rail__mark { display: block; width: 22px; height: 22px; flex-shrink: 0; }
+.rail__meta { display: flex; gap: 22px; flex: 1; }
+.rail__legend { display: flex; align-items: center; gap: 10px; }
+
+.keycap {
+    position: relative;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 24px; height: 24px;
+    border: 1px solid var(--ink); background: var(--paper);
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+}
+.keycap::after { content: ""; position: absolute; left: 2px; right: 2px; bottom: 2px; height: 1px; background: var(--ink); }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+
+.press-area { position: absolute; left: 28px; right: 28px; top: 82px; bottom: 64px; z-index: 10; }
+
+.masthead { position: absolute; left: -34px; top: 4px; right: 0; }
+.masthead__title {
+    font-size: 132px; font-weight: 900;
+    line-height: .96; letter-spacing: -0.03em;
+    white-space: nowrap;
+}
+.masthead__tag { margin: 8px 0 0 34px; font-size: 25px; font-weight: 900; letter-spacing: -0.03em; }
+.masthead__slug { margin: 9px 0 0 34px; }
+
+.mod { position: absolute; }
+.mod__label { display: block; margin-bottom: 14px; }
+
+/* 分支选择卡 */
+.pick-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px;
+}
+.pick {
+    position: relative;
+    display: flex; flex-direction: column;
+    min-height: 320px;
+    padding: 28px 30px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    text-decoration: none; color: var(--ink);
+    cursor: pointer;
+    transition: background-color 100ms var(--press), color 100ms var(--press);
+}
+.pick:hover, .pick:active { background: var(--ink); color: var(--paper); transition-duration: 80ms; }
+.pick:hover .badge { background: var(--paper); color: var(--ink); }
+.pick:hover .chip { border-color: var(--paper); color: var(--paper); }
+.pick:hover .pick__glyph { border-color: var(--paper); }
+.pick:hover .pick__glyph svg { fill: var(--paper); }
+
+.pick__top { display: flex; align-items: flex-start; gap: 18px; }
+.pick__glyph {
+    width: 72px; height: 72px; flex-shrink: 0;
+    border: 1px solid var(--ink);
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color 100ms var(--press);
+}
+.pick__glyph svg { width: 40px; height: 40px; fill: var(--ink); transition: fill 100ms var(--press); }
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    background: var(--ink); color: var(--paper);
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: .08em;
+    transition: background-color 100ms var(--press), color 100ms var(--press);
+}
+.pick__name {
+    display: block;
+    margin-top: 10px;
+    font-size: 36px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.15;
+}
+.pick__id { display: block; margin-top: 6px; }
+.pick__desc {
+    margin-top: 18px;
+    font-size: 14.5px; line-height: 1.75;
+    font-weight: 700; letter-spacing: -0.01em;
+    flex: 1;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; }
+.chip {
+    border: 1px solid var(--ink); background: var(--paper);
+    padding: 4px 12px;
+    font-size: 12.5px; font-weight: 900; letter-spacing: -0.03em;
+    transition: background-color 100ms var(--press), color 100ms var(--press), border-color 100ms var(--press);
+}
+.act {
+    display: inline-flex; align-items: center; gap: 8px;
+    margin-top: 20px;
+    font-size: 16px; font-weight: 900; letter-spacing: -0.03em;
+}
+.ico {
+    display: block; width: 18px; height: 18px;
+    background-color: currentColor;
+    -webkit-mask-repeat: no-repeat; -webkit-mask-position: center; -webkit-mask-size: contain;
+    mask-repeat: no-repeat; mask-position: center; mask-size: contain;
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12h12M13 6l6 6-6 6' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='square'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M5 12h12M13 6l6 6-6 6' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='square'/></svg>");
+}
+
+/* 说明条 */
+.note {
+    margin-top: 22px;
+    padding: 14px 18px;
+    background: var(--paper-tint);
+    border: 1px solid var(--ink);
+    font-size: 13px; line-height: 1.7; font-weight: 700;
+}
+
+/* 底栏 */
+.colophon {
+    position: absolute; left: 28px; right: 28px; bottom: 20px; height: 44px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 14px;
+    background: var(--paper-tint);
+    border-top: 1px solid var(--ink);
+    z-index: 30;
+}
+.btn-ghost {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 8px 16px;
+    background: transparent; border: 1px solid var(--ink);
+    color: var(--ink); text-decoration: none;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    letter-spacing: .14em; text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 120ms var(--press), color 120ms var(--press);
+}
+.btn-ghost:hover { background: var(--ink); color: var(--paper); }
+.btn-ghost .ico {
+    width: 14px; height: 14px;
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19 12H7M11 6l-6 6 6 6' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='square'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M19 12H7M11 6l-6 6 6 6' stroke='black' stroke-width='2.2' fill='none' stroke-linecap='square'/></svg>");
+}
+
+.ink-bar {
+    position: absolute; left: 0; top: 0; right: 0; height: 3px;
+    background: var(--vermilion);
+    z-index: 60; pointer-events: none;
+    transform: translateY(0); display: none;
+}
+.cell-ink { transition: background-color 200ms var(--press), color 200ms var(--press), border-color 200ms var(--press); }
+.cell-ink.inked {
+    background: var(--ink); color: var(--paper);
+    transition-duration: 0ms;
+}
+
+@media (max-width: 900px) {
+    .masthead__title { font-size: 96px; }
+    .pick__name { font-size: 28px; }
+}
+</style>
+</head>
+<body>
+<div class="stage">
+<div class="sheet" id="sheet">
+
+    <div class="ink-edge" aria-hidden="true"></div>
+    <div class="hazard" aria-hidden="true"></div>
+
+    <div class="reg" style="left:13px;top:13px" aria-hidden="true"></div>
+    <div class="reg" style="left:713px;top:13px" aria-hidden="true"></div>
+    <div class="reg" style="left:1413px;top:13px" aria-hidden="true"></div>
+    <div class="reg" style="left:13px;top:443px" aria-hidden="true"></div>
+    <div class="reg" style="left:1413px;top:443px" aria-hidden="true"></div>
+    <div class="reg" style="left:13px;top:873px" aria-hidden="true"></div>
+    <div class="reg" style="left:713px;top:873px" aria-hidden="true"></div>
+    <div class="reg" style="left:1413px;top:873px" aria-hidden="true"></div>
+
+    <div class="trim-cm tl" aria-hidden="true"></div>
+    <div class="trim-cm tr" aria-hidden="true"></div>
+    <div class="trim-cm bl" aria-hidden="true"></div>
+    <div class="trim-cm br" aria-hidden="true"></div>
+
+    <header class="rail">
+        <svg class="rail__mark" viewBox="0 0 22 22" aria-hidden="true">
+            <rect x="1" y="1" width="20" height="20" fill="none" stroke="#191512" stroke-width="1.5"/>
+            <rect x="5" y="7" width="12" height="9" fill="none" stroke="#191512" stroke-width="1.5"/>
+            <path d="M5 10h12M9 7v9M13 7v9" stroke="#191512" stroke-width="1.2"/>
+        </svg>
+        <div class="rail__name">货柜突击 · 选择分支</div>
+        <div class="rail__meta">
+            <span class="slug">SHEET FPS — BRANCH</span>
+            <span class="slug">2 BRANCHES — FREE</span>
+            <span class="slug">FIRST-PERSON</span>
+        </div>
+        <div class="rail__legend">
+            <span class="legend-item"><span class="keycap">1</span><span class="slug">CLAUDE</span></span>
+            <span class="legend-item"><span class="keycap">2</span><span class="slug">MIMO</span></span>
+            <span class="legend-item"><span class="keycap">B</span><span class="slug">BACK</span></span>
+        </div>
+    </header>
+
+    <main class="press-area" id="pressArea">
+        <div class="ink-bar" id="inkBar" aria-hidden="true"></div>
+
+        <div class="masthead">
+            <i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
+            <h1 class="masthead__title cell-ink" id="mastTitle">货柜突击</h1>
+            <p class="masthead__tag cell-ink">第一人称货柜场突击 — 选一支分支进入战区</p>
+            <p class="masthead__slug slug">CONTAINER ASSAULT · CLAUDE BRANCH / MIMO BRANCH · PLAY IN BROWSER</p>
+        </div>
+
+        <div class="crease" style="top:214px"><span class="rn">I</span></div>
+
+        <section class="mod" style="left:0;top:232px;width:1384px" aria-label="选择分支">
+            <i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
+            <span class="mod__label slug">01 / BRANCH — 选择你的战区</span>
+
+            <div class="pick-grid">
+                <a href="Claude/" class="pick cell-ink" id="pickClaude">
+                    <span class="pick__top">
+                        <span class="pick__glyph" aria-hidden="true">
+                            <svg viewBox="0 0 40 40">
+                                <path d="M20 4 L34 12 V28 L20 36 L6 28 V12 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                                <path d="M20 12 L28 16.5 V25.5 L20 30 L12 25.5 V16.5 Z" fill="currentColor"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <span class="badge">CLAUDE</span>
+                            <span class="pick__name">Claude 分支</span>
+                            <span class="pick__id slug">BRANCH A — CONTAINER ASSAULT</span>
+                        </span>
+                    </span>
+                    <p class="pick__desc">Claude 分支货柜突击。节奏偏稳，火力与走位平衡，适合想认真对枪、逐个清理货柜堆场的打法。</p>
+                    <span class="chips">
+                        <span class="chip">第一人称</span>
+                        <span class="chip">货柜堆场</span>
+                        <span class="chip">稳扎稳打</span>
+                    </span>
+                    <span class="act">进入 Claude 分支 <span class="ico"></span></span>
+                </a>
+
+                <a href="MiMo/" class="pick cell-ink" id="pickMiMo">
+                    <span class="pick__top">
+                        <span class="pick__glyph" aria-hidden="true">
+                            <svg viewBox="0 0 40 40">
+                                <rect x="6" y="8" width="28" height="24" fill="none" stroke="currentColor" stroke-width="2"/>
+                                <path d="M6 14h28M6 26h28M14 8v24M26 8v24" stroke="currentColor" stroke-width="1.6" fill="none"/>
+                            </svg>
+                        </span>
+                        <span>
+                            <span class="badge">MIMO</span>
+                            <span class="pick__name">MiMo 分支</span>
+                            <span class="pick__id slug">BRANCH B — CONTAINER ASSAULT</span>
+                        </span>
+                    </span>
+                    <p class="pick__desc">MiMo 分支货柜突击。内容更完整，模式与地图更丰富，火力更猛，适合想直接冲进交火区爽一把的打法。</p>
+                    <span class="chips">
+                        <span class="chip">第一人称</span>
+                        <span class="chip">多模式</span>
+                        <span class="chip">火力更猛</span>
+                    </span>
+                    <span class="act">进入 MiMo 分支 <span class="ico"></span></span>
+                </a>
+            </div>
+
+            <p class="note">提示：两个分支是同一套货柜突击的不同版本，进度互不影响。键盘 <strong>1</strong> 进 Claude、<strong>2</strong> 进 MiMo、<strong>B</strong> 返回应用中心。</p>
+        </section>
+
+        <div class="crease" style="top:780px"><span class="rn">II</span></div>
+
+        <div class="sr" id="announce" aria-live="polite"></div>
+    </main>
+
+    <footer class="colophon">
+        <span class="slug">CONTAINER ASSAULT · CLAUDE / MIMO BRANCH · FREE TO PLAY · © 2026 BINXUESHAN FEIPU</span>
+        <a class="btn-ghost" href="../app/"><span class="ico"></span> APP CENTER</a>
+    </footer>
+
+</div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var DURATION = 500;
+
+    function fit() {
+        var s = Math.min(window.innerWidth / 1440, window.innerHeight / 900);
+        document.documentElement.style.setProperty("--scale", s);
+    }
+    fit();
+    window.addEventListener("resize", fit);
+
+    var bar = document.getElementById("inkBar");
+    var area = document.getElementById("pressArea");
+    var announce = document.getElementById("announce");
+    var inking = false;
+
+    function inkAll() {
+        if (inking) return;
+        var cells = area.querySelectorAll(".cell-ink");
+        if (reduced) {
+            for (var i = 0; i < cells.length; i++) cells[i].classList.remove("inked");
+            return;
+        }
+        inking = true;
+        bar.style.display = "block";
+        bar.style.transition = "none";
+        bar.style.transform = "translateY(0)";
+        /* force reflow */
+        void bar.offsetWidth;
+        bar.style.transition = "transform " + DURATION + "ms linear";
+        bar.style.transform = "translateY(" + area.clientHeight + "px)";
+
+        for (var j = 0; j < cells.length; j++) {
+            (function (cell, idx) {
+                cell.classList.add("inked");
+                setTimeout(function () {
+                    cell.classList.remove("inked");
+                }, 280 + idx * 24);
+            })(cells[j], j);
+        }
+
+        setTimeout(function () {
+            bar.style.display = "none";
+            inking = false;
+        }, DURATION + 40);
+    }
+
+    function go(href, label) {
+        announce.textContent = label;
+        if (reduced) {
+            window.location.href = href;
+            return;
+        }
+        inkAll();
+        setTimeout(function () {
+            window.location.href = href;
+        }, 320);
+    }
+
+    document.getElementById("pickClaude").addEventListener("click", function (e) {
+        e.preventDefault();
+        go("Claude/", "进入 Claude 分支");
+    });
+    document.getElementById("pickMiMo").addEventListener("click", function (e) {
+        e.preventDefault();
+        go("MiMo/", "进入 MiMo 分支");
+    });
+
+    window.addEventListener("keydown", function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        var k = e.key.toLowerCase();
+        if (k === "1") {
+            e.preventDefault();
+            go("Claude/", "进入 Claude 分支");
+        } else if (k === "2") {
+            e.preventDefault();
+            go("MiMo/", "进入 MiMo 分支");
+        } else if (k === "b") {
+            e.preventDefault();
+            window.location.href = "../app/";
+        } else if (k === "r") {
+            e.preventDefault();
+            inkAll();
+        }
+    });
+
+    if (!reduced) {
+        setTimeout(inkAll, 120);
+    }
+})();
+</script>
+</body>
+</html>
