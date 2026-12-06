@@ -210,8 +210,8 @@ body {
    ========================================================================== */
 .cat-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 24px;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 20px;
 }
 .tile {
     position: relative;
@@ -237,11 +237,11 @@ body {
     letter-spacing: .08em;
     transition: background-color 100ms var(--press), color 100ms var(--press);
 }
-.tile__name { font-size: 21px; font-weight: 900; letter-spacing: -0.03em; }
+.tile__name { font-size: 19px; font-weight: 900; letter-spacing: -0.03em; }
 .tile__id { display: block; margin-top: 3px; }
 .tile__desc {
     margin-top: 10px;
-    font-size: 12.5px; line-height: 1.7;
+    font-size: 12px; line-height: 1.65;
     font-weight: 700; letter-spacing: -0.01em;
 }
 .tile .chips { margin-top: 12px; }
@@ -406,7 +406,7 @@ body {
         <img class="rail__mark" src="../assets/icons/page-apps.svg" alt="" width="22" height="22"><div class="rail__name">斌雪山飞瀑 应用中心</div>
         <div class="rail__meta">
             <span class="slug">SHEET 02 — APPS</span>
-            <span class="slug">04 APPS — FREE</span>
+            <span class="slug">05 APPS — FREE</span>
             <span class="slug">UPDATED 2026</span>
         </div>
         <div class="rail__legend">
@@ -425,7 +425,7 @@ body {
             <i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
             <h1 class="masthead__title cell-ink" id="mastTitle">应用中心</h1>
             <p class="masthead__tag cell-ink">探索应用，体验智能交互能力</p>
-            <p class="masthead__slug slug">APP CENTER · ZHIBAI / EMOTION / TTS · FREE TO USE</p>
+            <p class="masthead__slug slug">APP CENTER · ZHIBAI / EMOTION / TTS / FPS · FREE TO USE</p>
         </div>
 
         <!-- 折痕 I -->
@@ -519,19 +519,37 @@ body {
                     </span>
                     <span class="act">开始对话 <span class="ico ico-arrow"></span></span>
                 </a>
+
+                <a href="../fps/" class="tile cell-ink">
+                    <span class="tile__head">
+                        <span class="badge">FPS</span>
+                        <span>
+                            <span class="tile__name">货柜突击</span>
+                            <span class="tile__id slug">APP 05 — CONTAINER ASSAULT</span>
+                        </span>
+                    </span>
+                    <p class="tile__desc">第一人称货柜场突击小游戏。进入后可选 Claude 分支或 MiMo 分支，两套打法，浏览器即玩。</p>
+                    <span class="chips">
+                        <span class="chip">第一人称</span>
+                        <span class="chip">FPS</span>
+                        <span class="chip">双分支</span>
+                    </span>
+                    <span class="act">进入战区 <span class="ico ico-arrow"></span></span>
+                </a>
             </div>
         </section>
 
-        <!-- 折痕 III / IV：纵向，分隔三枚应用格 -->
-        <div class="crease v" style="left:457px;top:550px;height:190px"><span class="rn">III</span></div>
-        <div class="crease v" style="left:927px;top:550px;height:190px"><span class="rn">IV</span></div>
+        <!-- 折痕 III / IV / V：纵向，分隔四枚应用格 -->
+        <div class="crease v" style="left:341px;top:550px;height:190px"><span class="rn">III</span></div>
+        <div class="crease v" style="left:692px;top:550px;height:190px"><span class="rn">IV</span></div>
+        <div class="crease v" style="left:1043px;top:550px;height:190px"><span class="rn">V</span></div>
 
         <div class="sr" id="announce" aria-live="polite"></div>
     </main>
 
     <!-- ===== 底部信息条 ===== -->
     <footer class="colophon">
-        <span class="slug">APP CENTER · ZHIBAI / EMOTION / TTS · FREE TO USE · © 2026 BINXUESHAN FEIPU</span>
+        <span class="slug">APP CENTER · ZHIBAI / EMOTION / TTS / FPS · FREE TO USE · © 2026 BINXUESHAN FEIPU</span>
         <a class="btn-ghost" href="../"><span class="ico ico-arrow" style="transform:rotate(180deg)"></span> MAIN SHEET</a>
     </footer>
 
