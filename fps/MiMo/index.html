@@ -6521,7 +6521,7 @@ function vrmAttach(m,url){
   for(const nm of ['Blink','blink','Blink_L','Blink_R']){const i=o.morphTargetDictionary[nm];if(i!==undefined)VRM.blink.push({mesh:o,i});}}});
  {const hb=m.bones.head;VRM.headY=1.52;if(hb){hb.updateWorldMatrix(true,false);const wy=new THREE.Vector3().setFromMatrixPosition(hb.matrixWorld).y;if(wy>.6&&wy<2.2)VRM.headY=wy;}} // 枪上的方块手套让位给 VRM 手
  if(!SKINS.some(s=>s.kind==='vrm'))SKINS.unshift({name:'VRM',desc:'同目录 .vrm 模型',kind:'vrm',body:0x2e3644,trim:0x1a1e26,glow:0x6fb6ff,glove:0x1c1c20,sleeve:0x2a3340});
- skinIdx=0;applySkin();
+ // skinIdx=0;applySkin(); // 加载 VRM 后不自动换肤，等玩家手动选
  const el=$('vrmName');if(el)el.textContent=(VRM.url.split('/').pop()||'VRM');}
 function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('hgsVrmDB',1);r.onupgradeneeded=()=>{r.result.createObjectStore('vrm')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function idbPut(k,v){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('vrm','readwrite');tx.objectStore('vrm').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})).catch(()=>{})}
@@ -6645,6 +6645,8 @@ function menuCam(){ // 自动慢转 + 拖动改角度
  if(MENU3D.m3d&&MENU3D.m3d.legL){const s=Math.sin(Game.t*2.2)*.2;MENU3D.m3d.legL.rotation.x=s;MENU3D.m3d.legR.rotation.x=-s;}
  sky.position.copy(camera.position);}
 function applySkin(){const sk=SKINS[skinIdx];
+ // 手套可见性：VRM 皮肤隐藏方块手套，其他皮肤恢复
+ for(const o of VM_HANDS)o.visible=!VRM.ok||sk.kind!=='vrm';
  try{if(typeof M!=='undefined'&&M.glove&&M.glove.color){M.glove.color.setHex(sk.glove);
   if(M.sleeve&&M.sleeve.color)M.sleeve.color.setHex(sk.sleeve);}}catch(e){}
  const nm=$('skinName'),ds=$('skinDesc');if(nm)nm.textContent=sk.name;if(ds)ds.textContent=sk.desc;
@@ -6838,7 +6840,7 @@ function updateViewmodel(dt,t){
  vmSun.intensity=lerp(vmSun.intensity,inShadow?.35:2.4,1-Math.exp(-8*dt));
  if(muzzleT>0){muzzleT-=dt;if(muzzleT<=0){WEAP.forEach(w=>w.muzzle||0);[rifle,pistol].forEach(g=>g.userData.muzzle.visible=false);}}
  muzzleLight.intensity=Math.max(0,muzzleLight.intensity-dt*90);vmFlashLight.intensity=Math.max(0,vmFlashLight.intensity-dt*70);
- if(isFinite(P.pitch))vmCam.rotation.x=P.pitch*.8; // 视模跟俯仰：低头能看到身体
+ if(isFinite(P.pitch))vmCam.rotation.x=P.pitch; // 视模跟俯仰：低头能看到身体
  if(!ADJ.on)vmCam.position.set(0,.02,-.025); // 上移前移，ADS 不贴身体
 }
 
