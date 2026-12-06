@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+﻿<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>货柜突击</title>
 <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Black+Ops+One&family=Rajdhani:wght@500;600;700&display=swap">
 <style>
@@ -6520,8 +6520,8 @@ function vrmAttach(m,url){
  VRM.blink=[];m.scene.traverse&&m.scene.traverse(o=>{if(o.isMesh&&o.morphTargetDictionary&&o.morphTargetInfluences){
   for(const nm of ['Blink','blink','Blink_L','Blink_R']){const i=o.morphTargetDictionary[nm];if(i!==undefined)VRM.blink.push({mesh:o,i});}}});
  {const hb=m.bones.head;VRM.headY=1.52;if(hb){hb.updateWorldMatrix(true,false);const wy=new THREE.Vector3().setFromMatrixPosition(hb.matrixWorld).y;if(wy>.6&&wy<2.2)VRM.headY=wy;}} // 枪上的方块手套让位给 VRM 手
- if(!SKINS.some(s=>s.kind==='vrm'))SKINS.unshift({name:'VRM',desc:'同目录 .vrm 模型',kind:'vrm',body:0x2e3644,trim:0x1a1e26,glow:0x6fb6ff,glove:0x1c1c20,sleeve:0x2a3340});
- // skinIdx=0;applySkin(); // 加载 VRM 后不自动换肤，等玩家手动选
+ if(!SKINS.some(s=>s.kind==='vrm')){SKINS.unshift({name:'VRM',desc:'同目录 .vrm 模型',kind:'vrm',body:0x2e3644,trim:0x1a1e26,glow:0x6fb6ff,glove:0x1c1c20,sleeve:0x2a3340});skinIdx++;} // 头插会挤掉索引：指针跟住原选中皮肤，否则错位成 VRM 身体挡屏
+ applySkin(); // 不自动换到 VRM，按当前皮肤重建模型并恢复手套显隐
  const el=$('vrmName');if(el)el.textContent=(VRM.url.split('/').pop()||'VRM');}
 function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('hgsVrmDB',1);r.onupgradeneeded=()=>{r.result.createObjectStore('vrm')};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 function idbPut(k,v){return idbOpen().then(db=>new Promise((res,rej)=>{const tx=db.transaction('vrm','readwrite');tx.objectStore('vrm').put(v,k);tx.oncomplete=()=>res();tx.onerror=()=>rej(tx.error)})).catch(()=>{})}
@@ -6584,7 +6584,8 @@ function bodyTick(dt){ // 局内身体：VRM 进视模场景（手握枪/藏头�
   vrmResetPose();vrmHeadShow(true);b.rotation.set(0,0,0);
   b.visible=MENU3D.on;return;}
  if(Game.state==='intro'||Game.state==='brief'){b.visible=false;return;}
- if(P.dead){ // 尸体：布娃娃坍塌 + 闭眼（留在主场景）
+ if(P.dead){ // 尸体：布娃娃坍塌 + 闭眼（留主场景，仅 VRM；非 VRM 不出尸体）
+  if(!(VRM.ok&&sk.kind==='vrm')){b.visible=false;return;}
   if(!VRM.bodyDead){VRM.bodyDead=true;
    if(b.parent!==scene){if(b.parent)b.parent.remove(b);scene.add(b);}
    b.position.set(P.pos.x,Math.max(0,P.pos.y),P.pos.z);b.rotation.set(0,P.yaw+vrmFacing(),0);b.updateMatrixWorld(true);
@@ -6599,7 +6600,7 @@ function bodyTick(dt){ // 局内身体：VRM 进视模场景（手握枪/藏头�
   if(b.parent!==vmScene){if(b.parent)b.parent.remove(b);vmScene.add(b);}
   b.visible=true;
   b.scale.setScalar(GRIP.scale||1);
-  b.position.set(0,-(VRM.headY||1.52)*(GRIP.scale||1),0);b.rotation.set(0,Math.PI,0);
+  b.position.set(0,-(VRM.headY||1.52)*(GRIP.scale||1)+(P.pitch||0)*.25,0);b.rotation.set(0,Math.PI,0);
   vrmHeadShow(false); // 玩家视角不看自己的头
   const bn=VRM.bones;
   for(const k of ['hips','spine','chest','upperChest','neck']) // 躯干归位，防布娃娃姿态残留
@@ -6610,11 +6611,11 @@ function bodyTick(dt){ // 局内身体：VRM 进视模场景（手握枪/藏头�
    if(bn.rightLowerLeg)bn.rightLowerLeg.rotation.x=Math.max(0,s)*.7;}
   vrmHold(); // 双手 IK 到握把
   return;}
- // 非 VRM 皮肤：局内不显示身体（第一人称身体只属于 VRM）
+ // 非 VRM 皮肤：彻底隐藏（只留方块手套）
  b.visible=false;
 }
 function menuBotBuild(){ // 皮肤模型进主场景（用游戏自己的灯光/色彩管线）
- if(MENU3D.bot){scene.remove(MENU3D.bot);MENU3D.bot=null;}
+ if(MENU3D.bot){if(MENU3D.bot.parent)MENU3D.bot.parent.remove(MENU3D.bot);MENU3D.bot=null;}
  if(MENU3D.m3d&&MENU3D.m3d.mats)MENU3D.m3d.mats.forEach(mt=>{if(mt&&mt.dispose)mt.dispose();});
  MENU3D.m3d=null;
  const sk=SKINS[skinIdx];
@@ -6626,7 +6627,7 @@ function menuBotBuild(){ // 皮肤模型进主场景（用游戏自己的灯光/
  }else root.add(buildHuman3D(sk));
  MENU3D.bot=root;MENU3D.built=true;scene.add(root);
  root.position.set(MENU3D.cx,MENU3D.cy,MENU3D.cz);
- root.visible=MENU3D.on;
+ root.visible=!!MENU3D.on&&Game.state==='menu'; // 仅菜单预览显示；局内显隐由 bodyTick 判定（非 VRM 恒藏）
  return root;}
 function menu3dShow(){ // 菜单打开：在出生点前方摆模特，接管镜头
  const b=MENU3D.bot||menuBotBuild();
@@ -6645,8 +6646,7 @@ function menuCam(){ // 自动慢转 + 拖动改角度
  if(MENU3D.m3d&&MENU3D.m3d.legL){const s=Math.sin(Game.t*2.2)*.2;MENU3D.m3d.legL.rotation.x=s;MENU3D.m3d.legR.rotation.x=-s;}
  sky.position.copy(camera.position);}
 function applySkin(){const sk=SKINS[skinIdx];
- // 手套可见性：VRM 皮肤隐藏方块手套，其他皮肤恢复
- for(const o of VM_HANDS)o.visible=!VRM.ok||sk.kind!=='vrm';
+ for(const o of VM_HANDS)o.visible=sk.kind!=='vrm'; // 非 VRM 显示方块手套
  try{if(typeof M!=='undefined'&&M.glove&&M.glove.color){M.glove.color.setHex(sk.glove);
   if(M.sleeve&&M.sleeve.color)M.sleeve.color.setHex(sk.sleeve);}}catch(e){}
  const nm=$('skinName'),ds=$('skinDesc');if(nm)nm.textContent=sk.name;if(ds)ds.textContent=sk.desc;
@@ -6832,7 +6832,7 @@ function updateViewmodel(dt,t){
  knife.visible=P.cur===2||(mt<1&&P.quickMelee);
  if(P.quickMelee&&mt<1&&P.cur!==2){const e=Math.sin(mt*Math.PI);knife.position.set(.05-.15*e,-.02+.02*e,-.05-.12*e);knife.rotation.set(.2,.25+1.1*e,-.35-.6*e);}else{knife.position.set(0,0,0);knife.rotation.set(.2,.25,-.35);}
  {const tt=(Game.t-P.throwT)/.45;if(tt<1){const e=Math.sin(tt*Math.PI);py-=.22*e;rx-=.5*e;}}
- rx+=(P.pitch||0)*.4;vmRoot.position.set(px,py,pz);vmRoot.rotation.set(rx,ry,rz);
+ rx+=(P.pitch||0)*.4;py+=(P.pitch||0)*.25;vmRoot.position.set(px,py,pz);vmRoot.rotation.set(rx,ry,rz);
  if(P.cur===2&&!(P.quickMelee&&mt<1))vmRoot.position.set(px,py,pz);
  // light the viewmodel like the world: sun direction in view space, dimmed when standing in shadow
  const sv=SUN_DIR.clone().transformDirection(camera.matrixWorldInverse);vmSun.position.copy(sv);vmSun.target.position.set(0,0,0);
@@ -6840,7 +6840,7 @@ function updateViewmodel(dt,t){
  vmSun.intensity=lerp(vmSun.intensity,inShadow?.35:2.4,1-Math.exp(-8*dt));
  if(muzzleT>0){muzzleT-=dt;if(muzzleT<=0){WEAP.forEach(w=>w.muzzle||0);[rifle,pistol].forEach(g=>g.userData.muzzle.visible=false);}}
  muzzleLight.intensity=Math.max(0,muzzleLight.intensity-dt*90);vmFlashLight.intensity=Math.max(0,vmFlashLight.intensity-dt*70);
- if(isFinite(P.pitch))vmCam.rotation.x=P.pitch; // 视模跟俯仰：低头能看到身体
+ if(isFinite(P.pitch))vmCam.rotation.x=P.pitch*.8; // 视模跟俯仰：低头能看到身体
  if(!ADJ.on)vmCam.position.set(0,.02,-.025); // 上移前移，ADS 不贴身体
 }
 
