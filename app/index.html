@@ -128,7 +128,7 @@ body {
 /* 断裂：主标题被画布切开（印刷出血） */
 .masthead { position: absolute; left: -34px; top: 4px; right: 0; }
 .masthead__title {
-    font-size: 132px; font-weight: 900;
+    font-size: 118px; font-weight: 900;
     line-height: .96; letter-spacing: -0.03em;
     white-space: nowrap;
 }
@@ -144,7 +144,7 @@ body {
 .feature {
     position: relative;
     display: flex; gap: 28px;
-    padding: 22px 24px;
+    padding: 16px 20px;
     background: var(--paper);
     border: 1px solid var(--ink);
     border-top: 3px solid var(--vermilion);
@@ -210,13 +210,13 @@ body {
    ========================================================================== */
 .cat-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr;
-    gap: 20px;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px 20px;
 }
 .tile {
     position: relative;
     display: block;
-    padding: 18px 20px;
+    padding: 12px 14px;
     background: var(--paper);
     border: 1px solid var(--ink);
     text-decoration: none; color: var(--ink);
@@ -228,25 +228,26 @@ body {
 .tile:hover .chip { border-color: var(--paper); color: var(--paper); }
 .tile:hover .act svg { color: var(--paper); }
 
-.tile__head { display: flex; align-items: center; gap: 14px; }
+.tile__head { display: flex; align-items: center; gap: 10px; }
 .badge {
-    width: 40px; height: 40px; flex-shrink: 0;
+    width: 32px; height: 32px; flex-shrink: 0;
     background: var(--ink); color: var(--paper);
     display: flex; align-items: center; justify-content: center;
-    font-family: var(--mono); font-size: 11px; font-weight: 700;
-    letter-spacing: .08em;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    letter-spacing: .06em;
     transition: background-color 100ms var(--press), color 100ms var(--press);
 }
-.tile__name { font-size: 19px; font-weight: 900; letter-spacing: -0.03em; }
-.tile__id { display: block; margin-top: 3px; }
+.tile__name { font-size: 16px; font-weight: 900; letter-spacing: -0.03em; }
+.tile__id { display: block; margin-top: 2px; font-size: 10px; }
 .tile__desc {
-    margin-top: 10px;
-    font-size: 12px; line-height: 1.65;
+    margin-top: 6px;
+    font-size: 11.5px; line-height: 1.55;
     font-weight: 700; letter-spacing: -0.01em;
 }
-.tile .chips { margin-top: 12px; }
-.tile .act { margin-top: 12px; font-size: 13.5px; }
-.tile .act .ico { width: 15px; height: 15px; }
+.tile .chips { margin-top: 8px; gap: 5px; }
+.tile .chip { padding: 2px 8px; font-size: 11px; }
+.tile .act { margin-top: 8px; font-size: 12px; }
+.tile .act .ico { width: 13px; height: 13px; }
 
 /* ==========================================================================
    书脊留白（刻意近空）
@@ -406,7 +407,7 @@ body {
         <img class="rail__mark" src="../assets/icons/page-apps.svg" alt="" width="22" height="22"><div class="rail__name">斌雪山飞瀑 应用中心</div>
         <div class="rail__meta">
             <span class="slug">SHEET 02 — APPS</span>
-            <span class="slug">05 APPS — FREE</span>
+            <span class="slug">07 APPS — FREE</span>
             <span class="slug">UPDATED 2026</span>
         </div>
         <div class="rail__legend">
@@ -460,10 +461,10 @@ body {
         </aside>
 
         <!-- 折痕 II -->
-        <div class="crease" style="top:505px"><span class="rn">II</span></div>
+        <div class="crease" style="top:478px"><span class="rn">II</span></div>
 
         <!-- 02 应用列表 -->
-        <section class="mod" style="left:0;top:525px;width:1384px" aria-label="更多应用">
+        <section class="mod" style="left:0;top:496px;width:1384px" aria-label="更多应用">
             <i class="cm tl"></i><i class="cm tr"></i><i class="cm bl"></i><i class="cm br"></i>
             <span class="mod__label slug">02 / CATALOG — 更多应用</span>
 
@@ -476,11 +477,10 @@ body {
                             <span class="tile__id slug">APP 02 — EMOTION CHAT</span>
                         </span>
                     </span>
-                    <p class="tile__desc">与AI进行情感交流，体验温暖贴心的智能对话，理解你的情绪与需求。</p>
+                    <p class="tile__desc">与AI进行情感交流，体验温暖贴心的智能对话。</p>
                     <span class="chips">
                         <span class="chip">情感识别</span>
                         <span class="chip">自然对话</span>
-                        <span class="chip">智能回应</span>
                     </span>
                     <span class="act">开始体验 <span class="ico ico-arrow"></span></span>
                 </a>
@@ -493,11 +493,10 @@ body {
                             <span class="tile__id slug">APP 03 — TEXT TO SPEECH</span>
                         </span>
                     </span>
-                    <p class="tile__desc">体验文本转语音技术，感受自然流畅的语音合成效果。</p>
+                    <p class="tile__desc">体验文本转语音技术，感受自然流畅的语音合成。</p>
                     <span class="chips">
                         <span class="chip">多音色</span>
                         <span class="chip">自然韵律</span>
-                        <span class="chip">高质量</span>
                     </span>
                     <span class="act">开始体验 <span class="ico ico-arrow"></span></span>
                 </a>
@@ -510,12 +509,10 @@ body {
                             <span class="tile__id slug">APP 04 — VOICE DIALOG</span>
                         </span>
                     </span>
-                    <p class="tile__desc">点击圆球开始语音对话。MiMo-V2-Flash 智能应答 + MiMo-V2-TTS 真人级语音合成，支持情绪、方言、副语言。</p>
+                    <p class="tile__desc">点击圆球语音对话。MiMo 闪答 + TTS 真人级合成。</p>
                     <span class="chips">
                         <span class="chip">语音对话</span>
                         <span class="chip">情感合成</span>
-                        <span class="chip">方言支持</span>
-                        <span class="chip">长期记忆</span>
                     </span>
                     <span class="act">开始对话 <span class="ico ico-arrow"></span></span>
                 </a>
@@ -528,28 +525,58 @@ body {
                             <span class="tile__id slug">APP 05 — CONTAINER ASSAULT</span>
                         </span>
                     </span>
-                    <p class="tile__desc">第一人称货柜场突击小游戏。进入后可选 Claude 分支或 MiMo 分支，两套打法，浏览器即玩。</p>
+                    <p class="tile__desc">第一人称货柜场突击，可选 Claude / MiMo 双分支。</p>
                     <span class="chips">
                         <span class="chip">第一人称</span>
-                        <span class="chip">FPS</span>
                         <span class="chip">双分支</span>
                     </span>
                     <span class="act">进入战区 <span class="ico ico-arrow"></span></span>
                 </a>
+
+                <a href="../roulette/" class="tile cell-ink">
+                    <span class="tile__head">
+                        <span class="badge">3D</span>
+                        <span>
+                            <span class="tile__name">彩带轮盘赌</span>
+                            <span class="tile__id slug">APP 06 — RIBBON ROULETTE</span>
+                        </span>
+                    </span>
+                    <p class="tile__desc">酒馆彩带轮盘，轮流扣扳机，中招掉血。卡通无血腥。</p>
+                    <span class="chips">
+                        <span class="chip">派对</span>
+                        <span class="chip">3D</span>
+                    </span>
+                    <span class="act">开局 <span class="ico ico-arrow"></span></span>
+                </a>
+
+                <a href="../sneak/" class="tile cell-ink">
+                    <span class="tile__head">
+                        <span class="badge">潜行</span>
+                        <span>
+                            <span class="tile__name">深夜偷手机 3D</span>
+                            <span class="tile__id slug">APP 07 — MIDNIGHT SNEAK</span>
+                        </span>
+                    </span>
+                    <p class="tile__desc">摸黑潜行偷手机，别吵醒爸妈。键鼠 / 触屏都支持。</p>
+                    <span class="chips">
+                        <span class="chip">潜行</span>
+                        <span class="chip">3D</span>
+                    </span>
+                    <span class="act">开始潜入 <span class="ico ico-arrow"></span></span>
+                </a>
             </div>
         </section>
 
-        <!-- 折痕 III / IV / V：纵向，分隔四枚应用格 -->
-        <div class="crease v" style="left:341px;top:550px;height:190px"><span class="rn">III</span></div>
-        <div class="crease v" style="left:692px;top:550px;height:190px"><span class="rn">IV</span></div>
-        <div class="crease v" style="left:1043px;top:550px;height:190px"><span class="rn">V</span></div>
+        <!-- 折痕 III / IV：纵向，分隔三列应用格 -->
+        <div class="crease v" style="left:457px;top:520px;height:220px"><span class="rn">III</span></div>
+        <div class="crease v" style="left:927px;top:520px;height:220px"><span class="rn">IV</span></div>
 
         <div class="sr" id="announce" aria-live="polite"></div>
     </main>
 
     <!-- ===== 底部信息条 ===== -->
     <footer class="colophon">
-        <span class="slug">APP CENTER · ZHIBAI / EMOTION / TTS / FPS · FREE TO USE · © 2026 BINXUESHAN FEIPU</span>
+        <span class="slug">APP CENTER · ZHIBAI / EMOTION / TTS / FPS / PARTY · FREE TO USE · © 2026 BINXUESHAN FEIPU</span>
         <a class="btn-ghost" href="../"><span class="ico ico-arrow" style="transform:rotate(180deg)"></span> MAIN SHEET</a>
     </footer>
 

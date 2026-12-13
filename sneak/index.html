@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>深夜偷手机 3D</title>
+<meta name="claude:search" content="第一人称3D黑暗潜行游戏：深夜在卧室找到手电筒，摸黑下楼穿过客厅，到爸妈卧室偷床头柜手机。走太快、跳跃、碰倒杯子、开门太响、手电照到爸妈都会增加清醒值，满了老爸飞来打人。有猫咪捣乱和突发事件，支持键鼠和手机触屏。">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#020308;--fg:#e8eaf4;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#020308;--fg:#e8eaf4}}
+:root[data-theme="dark"]{--bg:#020308;--fg:#e8eaf4}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);overflow:hidden;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.h{position:fixed;pointer-events:none;text-align:center;left:0;right:0}
+#top{top:0;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 0;text-align:left}
+#bar{height:20px;background:rgba(20,22,34,.85);border:1px solid rgba(255,255,255,.3);position:relative}
+#fill{height:100%;width:0;background:#3fae6a}
+#bt{position:absolute;left:8px;top:0;line-height:20px;font-size:13px;font-weight:700}
+#sub{font-size:12px;color:#9aa0b8;margin-top:6px;line-height:1.5}
+#toast{top:calc(88px + env(safe-area-inset-top,0px));font-size:18px;font-weight:700}
+#frz{top:28%;font-size:26px;font-weight:800;color:#ff5050}
+#pr{bottom:190px;font-size:15px;font-weight:700;color:#ffe9b0}
+#mt{top:42%;display:none}
+#mt div.t{height:18px;width:240px;margin:6px auto;background:rgba(20,22,34,.9);position:relative}
+#mg{position:absolute;top:0;height:100%;background:#3fae6a}#mk{position:absolute;top:-4px;width:4px;height:26px;background:#fff}
+.fx{position:fixed;inset:0;pointer-events:none;opacity:0}
+#vig{background:radial-gradient(circle,transparent 40%,rgba(255,0,0,.8))}#fl{background:#cfd8ff}#rd{background:#f00}
+#joy{position:fixed;left:max(18px,env(safe-area-inset-left,0px));bottom:max(26px,env(safe-area-inset-bottom,0px));width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.22)}
+#joy::after{content:"";position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.2)}
+#kn{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.38)}
+.b{position:fixed;border-radius:50%;border:2px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:var(--fg);font-size:14px;font-weight:700;width:64px;height:64px}
+#ba{right:max(18px,env(safe-area-inset-right,0px));bottom:max(30px,env(safe-area-inset-bottom,0px));width:78px;height:78px}
+#bj{right:max(104px,calc(env(safe-area-inset-right,0px) + 92px));bottom:max(26px,env(safe-area-inset-bottom,0px))}
+#bf{right:max(26px,env(safe-area-inset-right,0px));bottom:max(122px,calc(env(safe-area-inset-bottom,0px) + 112px))}
+#bm{right:14px;top:calc(76px + env(safe-area-inset-top,0px));width:64px;height:34px;border-radius:17px;font-size:12px}#mic{display:none;height:4px;margin-top:4px;background:rgba(255,255,255,.14)}#mf{height:100%;width:0;background:#6ab4ff}
+#ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;background:rgba(3,4,10,.9)}
+#ov h1{margin:0;font-size:30px}#ov p{margin:0;max-width:440px;line-height:1.7;color:#b9bdd0;font-size:15px}
+.go{margin-top:8px;padding:12px 34px;font-size:18px;font-weight:700;border:0;border-radius:28px;background:#ffb347;color:#1a1208}
+</style></head><body>
+<div class="fx" id="vig"></div><div class="fx" id="fl"></div><div class="fx" id="rd"></div>
+<div class="h" id="top"><div id="bar"><div id="fill"></div><div id="bt"></div></div><div id="mic"><div id="mf"></div></div><div id="sub"></div></div>
+<div class="h" id="toast"></div><div class="h" id="frz"></div><div class="h" id="pr"></div>
+<div class="h" id="mt"><div style="font-size:14px;font-weight:700">指针在绿区时点【互动 / E】</div><div class="t"><div id="mg"></div><div id="mk"></div></div></div>
+<div id="joy"><div id="kn"></div></div>
+<button class="b" id="bj">跳</button><button class="b" id="bf">手电</button><button class="b" id="ba">互动</button><button class="b" id="bm">🎤 关</button>
+<div id="ov"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x020308);scene.fog=new THREE.FogExp2(0x020308,.085);
+const cam=new THREE.PerspectiveCamera(72,1,.05,60);cam.rotation.order='YXZ';scene.add(cam);
+const ren=new THREE.WebGLRenderer({antialias:false});ren.setPixelRatio(Math.min(devicePixelRatio||1,1.5));ren.shadowMap.enabled=true;document.body.prepend(ren.domElement);
+const cv=ren.domElement;
+function rs(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+const amb=new THREE.AmbientLight(0x38446a,.55);scene.add(amb);
+const spot=new THREE.SpotLight(0xfff0c0,0,16,Math.PI/6.5,.5,1.2);spot.castShadow=true;spot.shadow.mapSize.set(512,512);spot.shadow.camera.near=.1;
+spot.position.set(.12,-.08,0);cam.add(spot);spot.target.position.set(0,0,-5);cam.add(spot.target);
+const flm=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.22,8),new THREE.MeshBasicMaterial({color:0x555c6a}));flm.rotation.x=Math.PI/2;flm.position.set(.16,-.15,-.3);flm.visible=false;cam.add(flm);
+const mc={},mat=c=>mc[c]||(mc[c]=new THREE.MeshLambertMaterial({color:c})),bas=c=>new THREE.MeshBasicMaterial({color:c});
+const cols=[],creaks=[],items=[],doors=[];
+function box(x,y,z,w,h,d,c,col=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;scene.add(m);
+ if(col)cols.push({x1:x-w/2,x2:x+w/2,z1:z-d/2,z2:z+d/2});return m}
+const wx=(z,x1,x2,y,h,c)=>box((x1+x2)/2,y,z,x2-x1+.2,h,.2,c),wz=(x,z1,z2,y,h,c)=>box(x,y,(z1+z2)/2,.2,h,z2-z1,c);
+const gnd=x=>x<11?3:x<15?Math.max(0,3-.25*Math.ceil((x-11)*3)):0;
+const zone=x=>x<11?'up':x<15?'st':x<33?'lv':'bd';
+function creak(x1,x2,z1,z2){const cx=(x1+x2)/2;box(cx,gnd(cx),(z1+z2)/2,x2-x1,.02,z2-z1,0xb09660,false);creaks.push({x1,x2,z1,z2,on:false})}
+function item(x,b,z,g,h,c,v,n){const m=new THREE.Mesh(g,mat(c));m.position.set(x,b+h/2,z);m.castShadow=true;scene.add(m);items.push({m,x,z,v,n,hit:false,p:[x,b+h/2,z]})}
+function mkDoor(x,y,z1,w){const g=new THREE.Group();g.position.set(x,y,z1);const m=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,w),mat(0x8a5a30));m.position.set(0,1.1,w/2);m.castShadow=true;g.add(m);scene.add(g);
+ const col={x1:x-.12,x2:x+.12,z1:z1,z2:z1+w,on:true};cols.push(col);doors.push({g,col,x,z:z1+w/2,open:false,ang:0})}
+// ---- 二楼
+box(5.5,2.8,3,11,.2,6,0x4a3c52,false);box(5.5,6,3,11,.2,6,0x2a2633,false);
+const C1=0x9a8fa8,C2=0x8a98a8;
+wx(0,0,5,3,3,C1);wx(6,0,5,3,3,C1);wz(0,0,6,3,3,C1);wz(5,0,2.4,3,3,C1);wz(5,3.6,6,3,3,C1);wx(2.2,5,11,3,3,C2);wx(3.8,5,11,3,3,C2);box(5,5.2,3,.2,.8,1.2,C1,false);mkDoor(5,3,2.4,1.2);
+box(1.2,3,1.1,2,.5,2,0x3c4a80);box(4.3,3,.6,1.3,.75,.7,0x6a5238);box(.5,3,5.2,1,2,.7,0x5a4a3a);
+creak(2,3.6,2.2,3.8);item(3.2,3,4.3,new THREE.BoxGeometry(.2,.2,.2),.2,0xd04a4a,15,'积木');item(8,3,3,new THREE.BoxGeometry(.3,.12,.15),.12,0x3a8ad0,15,'玩具车');
+// ---- 楼梯
+for(let n=0;n<12;n++){const t=3-.25*(n+1);box(11+n/3+1/6,0,3,1/3,t,1.6,0x6a6470,false)}
+wx(2.2,11,15,0,6,C2);wx(3.8,11,15,0,6,C2);
+for(let n=1;n<11;n++)if(Math.random()<.65){const s=Math.random()<.5;creak(11+n/3,11+(n+1)/3,s?3:2.2,s?3.8:3)}
+// ---- 客厅 & 爸妈卧室
+box(28,-.2,4,26,.2,10,0x5a4c40,false);box(28,3,4,26,.2,10,0x2a2633,false);
+wx(-1,15,41,0,3,C1);wx(9,15,41,0,3,C1);wz(15,-1,2.2,0,3,C2);wz(15,3.8,9,0,3,C2);wz(33,-1,3,0,3,C2);wz(33,4.4,9,0,3,C2);wz(41,-1,9,0,3,C1);box(33,2.2,3.7,.2,.8,1.4,C2,false);mkDoor(33,0,3,1.4);
+box(19,0,7.6,3,.8,1,0x6b5a80);box(25,0,1.2,3,.8,1.5,0x6a5238);box(27,0,5,1,.6,1,0x5a4630);box(31.5,0,.4,.5,1.1,.5,0x3a7a4a);box(16,0,.4,.8,1.4,.8,0x4a4a58);
+item(27.2,.6,5.2,new THREE.CylinderGeometry(.05,.04,.12,8),.12,0xcfe8ff,25,'水杯');item(26.2,.8,1.9,new THREE.CylinderGeometry(.05,.04,.12,8),.12,0xcfe8ff,25,'水杯');item(22,0,3.8,new THREE.BoxGeometry(.25,.25,.25),.25,0xe0b040,15,'积木');
+creak(19,22.5,2,5);creak(29,32,3,6);
+box(38.5,0,1.4,3,.5,3.6,0x5b3f55);box(35.4,0,-.5,.6,.55,.6,0x5a4630);box(40,0,7.5,2,2,.7,0x5a4a3a);
+box(37.8,.5,1.4,.9,.25,2.4,0x37507a,false);box(39.2,.5,1.4,.9,.25,2.4,0x9a3a62,false);
+const heads=[37.8,39.2].map((x,i)=>{const h=new THREE.Mesh(new THREE.SphereGeometry(.17,8,8),mat(i?0x7a4a38:0xe0c09c));h.position.set(x,.72,-.1);scene.add(h);return h});
+item(35.2,0,2.4,new THREE.BoxGeometry(.3,.06,.12),.06,0xd05a8a,12,'拖鞋');item(35.62,.55,-.3,new THREE.CylinderGeometry(.05,.04,.12,8),.12,0xcfe8ff,30,'床头水杯');
+creak(33.4,35.2,.2,2);creak(34,36.5,3,4.6);
+const phone=new THREE.Mesh(new THREE.BoxGeometry(.07,.012,.14),bas(0x6ab4ff));phone.position.set(35.3,.58,-.5);scene.add(phone);
+const pl=new THREE.PointLight(0x6ab4ff,.9,4);pl.position.set(35.3,.8,-.5);scene.add(pl);
+const flp=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.22,8),bas(0xffd860));flp.rotation.z=Math.PI/2;flp.position.set(4.3,3.84,.6);scene.add(flp);
+const fpl=new THREE.PointLight(0xffd860,.7,3);fpl.position.set(4.3,4.2,.6);scene.add(fpl);
+// ---- 猫 & 老爸
+const cat=new THREE.Group();const cb=(w,h,d,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(0x8a7a6a));m.position.set(x,y,z);cat.add(m)};cb(.5,.22,.2,0,.2,0);cb(.2,.2,.18,.3,.3,0);cb(.3,.04,.04,-.35,.34,0);
+const eyes=new THREE.Group();[-.05,.05].forEach(z=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.022,6,6),bas(0xffe14a));e.position.set(.41,.34,z);eyes.add(e)});cat.add(eyes);scene.add(cat);cat.visible=false;
+const dad=new THREE.Group();[[.8,1.2,.4,0,1.1,0,0x3a4a7a],[.5,.5,.5,0,2,0,0xd0503a],[.1,1.4,.1,.55,1.8,.2,0x8a5a2a]].forEach(a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(a[0],a[1],a[2]),bas(a[6]));m.position.set(a[3],a[4],a[5]);dad.add(m)});dad.visible=false;scene.add(dad);
+
+// ---- state
+let state='menu',p,yaw,pitch,by,jh,jv,aw,gt,peak,hasFL,flOn,bat,frozen,evtxt,flash,evT,toastT,caughtT,ovShown,ms,hold,actPrev,bobT,bt,catZ,fdir=new THREE.Vector3(),tmp=new THREE.Vector3();
+const k={};let jumpReq=0,bA=0,jx=0,jy=0,jmag=0,joyId=null;
+function reset(){p={x:1.6,z:3.4};yaw=-Math.PI/2;pitch=0;by=3;jh=0;jv=0;aw=0;gt=0;peak=0;hasFL=false;flOn=false;bat=100;frozen=0;evtxt='';flash=0;evT=rnd(9,14);toastT=0;caughtT=0;ovShown=0;ms=null;hold=0;actPrev=0;bobT=0;stepN=0;hb=0;sn=2;bt=0;catZ='';hasPhone=false;phone.visible=pl.visible=true;
+ items.forEach(i=>{i.hit=false;i.m.position.set(...i.p);i.m.rotation.set(0,0,0)});doors.forEach(d=>{d.open=false;d.ang=0;d.g.rotation.y=0;d.col.on=true});creaks.forEach(c=>c.on=false);
+ flp.visible=fpl.visible=true;flm.visible=false;spot.intensity=0;dad.visible=false;$('rd').style.opacity=0;toast('先拿桌上的手电筒，再摸黑下楼！','#9fd0ff',4)}
+function toast(s,c,d=1.8){const t=$('toast');t.textContent=s;t.style.color=c;toastT=d}
+function noise(v,txt){if(state!=='play')return;const f=frozen>0?1.5:1;aw+=v*f;if(txt)S.fx(txt);if(txt)toast(txt+' +'+Math.round(v*f),v>=15?'#ff6b5b':'#ffcf5b')}
+const blocked=(x,z)=>{const r=.25;for(const c of cols)if(c.on!==false&&x+r>c.x1&&x-r<c.x2&&z+r>c.z1&&z-r<c.z2)return true;return false};
+const inB=(c,x,z)=>x>c.x1&&x<c.x2&&z>c.z1&&z<c.z2;
+function knock(i,txt){i.hit=true;i.m.rotation.z=1.5;i.m.position.set(i.x+.2,gnd(i.x)+.05,i.z);noise(i.v,txt||('碰倒了'+i.n+'！'))}
+function doEvent(){const r=Math.random(),z=zone(p.x);if(hasPhone&&Math.random()<.3){noise(14,'手机在口袋里震动了！');return}
+ if(r<.35){S.rustle();frozen=rnd(2.2,3.2);evtxt=Math.random()<.5?'爸爸翻身了！别动！':'妈妈说梦话了！别动！'}
+ else if(r<.55){flash=.5;noise(6,'一声惊雷！')}
+ else if(r<.72)noise(10,'水管咚咚响…');
+ else if(cat.visible){const its=items.filter(i=>!i.hit&&zone(i.x)===z);if(its.length&&Math.random()<.7)knock(its[Math.floor(Math.random()*its.length)],'猫跳上去碰倒了东西！');else noise(12,'猫咪突然惨叫！')}
+ else noise(8,'窗外传来狗叫')}
+const catS={calm:0,tm:6};let stepN=0,hb=0,sn=2,hitDone=0,hasPhone=false;
+const S=(()=>{let AC,mg,nb;
+const init=()=>{if(AC)return;try{AC=new(window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();mg=AC.createGain();mg.gain.value=1.4;mg.connect(cp);cp.connect(AC.destination);nb=AC.createBuffer(1,AC.sampleRate*3,AC.sampleRate);const a=nb.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1}catch(e){AC=null}};
+const T=(f1,f2,d,ty,v,t0=0)=>{if(!AC)return;const t=AC.currentTime+t0,o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(mg);o.start(t);o.stop(t+d+.02)};
+const N=(d,v,f,ty,t0=0,f2)=>{if(!AC)return;const t=AC.currentTime+t0,s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=nb;fl.type=ty;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);fl.Q.value=1.2;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.02,d/3));g.gain.exponentialRampToValueAtTime(.0001,t+d);s.connect(fl);fl.connect(g);g.connect(mg);s.start(t,Math.random());s.stop(t+d)};
+const step=(r,z)=>{T(r?95:82,38,.17,'sine',r?1.8:1.4);N(.09,r?1.3:1,r?1400:900,'lowpass');N(.03,.8,2500,'bandpass');if(z==='up'||z==='st'){T(r?230:190,90,.08,'square',.4);if(z==='st')T(160,70,.08,'square',.35,.06)}};
+const creak=()=>{T(150,92,.55,'sawtooth',.32);T(153,97,.55,'sawtooth',.22,.03);N(.5,.3,900,'bandpass')};
+const door=q=>{if(q===0){N(.12,.25,1200,'bandpass');T(200,150,.1,'triangle',.15)}else if(q===1){T(170,95,.7,'sawtooth',.4);N(.6,.3,1000,'bandpass')}else{T(130,70,1.1,'sawtooth',.6);T(300,950,.5,'sawtooth',.4,.1);N(1,.5,1200,'bandpass')}};
+const meow=soft=>{if(!AC)return;const d=cat.visible?Math.hypot(p.x-cat.position.x,p.z-cat.position.z):3,v=Math.max(.4,1-d/14)*(soft?.9:3),f=rnd(420,620),t=AC.currentTime,o=AC.createOscillator(),fl=AC.createBiquadFilter(),g=AC.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*1.9,t+.18);o.frequency.linearRampToValueAtTime(f*1.1,t+.7);fl.type='bandpass';fl.frequency.setValueAtTime(900,t);fl.frequency.linearRampToValueAtTime(1800,t+.25);fl.frequency.linearRampToValueAtTime(800,t+.7);fl.Q.value=3;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+.75);o.connect(fl);fl.connect(g);g.connect(mg);o.start(t);o.stop(t+.8)};
+const crash=()=>{N(.5,1.4,3000,'highpass');T(3200,2800,.25,'triangle',.4);T(2400,2000,.3,'triangle',.4,.05);T(90,40,.2,'sine',1.2);for(let i=0;i<5;i++)T(rnd(2000,4500),rnd(1500,3000),.12,'triangle',.25,.15+i*.09)};
+const thump=()=>{T(120,40,.25,'sine',1.5);N(.12,1,600,'lowpass')};
+const thunder=()=>{N(1.8,1.8,500,'lowpass',0,60);T(55,30,1.8,'sine',1.3)};
+const pipe=()=>{T(110,70,.12,'square',.7);T(105,65,.12,'square',.7,.22);N(.1,.5,500,'bandpass')};
+const dog=()=>{[0,.3].forEach(t=>{T(380,180,.15,'sawtooth',.6,t);N(.12,.4,900,'bandpass',t)})};
+const fx=t=>{if(!AC)return;if(/门发出/.test(t))door(2);else if(/门吱呀/.test(t))door(1);else if(/地板/.test(t))creak();else if(/落地|蹦跳/.test(t))thump();else if(/喵/.test(t))meow();else if(/惨叫/.test(t)){meow();setTimeout(meow,250)}else if(/杯|东西/.test(t))crash();else if(/碰倒/.test(t))thump();else if(/震动/.test(t)){[0,.12,.24].forEach(d=>T(160,150,.09,'square',.7,d))}else if(/惊雷/.test(t))thunder();else if(/水管/.test(t))pipe();else if(/狗叫/.test(t))dog()};
+const un=()=>{init();AC&&AC.state==='suspended'&&AC.resume()};addEventListener('pointerdown',un,{passive:true});addEventListener('keydown',un);
+return{init,step,door,fx,meow:()=>meow(1),purr:()=>{meow(1);for(let i=0;i<12;i++)T(95,85,.06,'sawtooth',.3,.2+i*.08)},click:()=>{N(.025,.8,3500,'highpass');T(900,300,.03,'square',.3,.03)},beat:v=>{T(62,40,.14,'sine',1.5*v);T(55,35,.18,'sine',1.2*v,.18)},rustle:()=>{N(.8,.6,2500,'bandpass',0,1200);T(90,70,.3,'sawtooth',.3)},snore:()=>{N(1.4,.5,300,'lowpass',0,150);T(70,55,1.2,'sine',.2)},whoosh:()=>N(1,1,300,'bandpass',0,3000),smack:()=>{T(140,40,.3,'sine',2);N(.15,2,1500,'lowpass');T(260,80,.12,'square',.8);T(500,900,.4,'sawtooth',.4,.1)},win:()=>{T(880,880,.15,'triangle',.6);T(1320,1320,.35,'triangle',.6,.15)}}})();
+function upd(dt){
+ if(state==='caught'){caughtT+=dt;const e=Math.min(1,caughtT);const q=e*e;dad.position.lerpVectors(tmp.set(p.x,0,p.z).addScaledVector(fdir,10).setY(by),tmp.clone().set(p.x,by,p.z).addScaledVector(fdir,.9),q);dad.lookAt(p.x,by+1,p.z);
+  if(caughtT>1&&!hitDone){hitDone=1;S.smack()}if(caughtT>1){cam.position.x+=rnd(-.04,.04);cam.position.y+=rnd(-.04,.04);$('rd').style.opacity=Math.max(0,1.6-caughtT)*.8}
+  if(caughtT>2.4&&!ovShown){ovShown=1;show('💀 你被当场打死了',`老爸拎着棍子飞身而至……<br>坚持了 ${gt.toFixed(0)} 秒，最高清醒值 ${Math.round(peak)}%`,'再来一次')}return}
+ if(state!=='play')return;
+ gt+=dt;
+ let fwd=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),str=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),run=k.ShiftLeft||k.ShiftRight;
+ if(joyId!==null){fwd=-jy;str=jx;run=jmag>.85;if(jmag<.2)fwd=str=0}
+ let l=Math.hypot(fwd,str);if(l>1){fwd/=l;str/=l;l=1}
+ const act=k.KeyE||bA,ap=act&&!actPrev;actPrev=act;
+ const dist=(x,z)=>Math.hypot(p.x-x,p.z-z);let near=null,nd=null;
+ if(!hasPhone&&dist(35.3,-.5)<1.4)near='phone';else if(!hasFL&&dist(4.3,.6)<1.5)near='fl';else if(hasPhone&&dist(1.2,1.1)<2.2)near='bed';
+ else{for(const d of doors)if(!d.open&&dist(d.x,d.z)<1.7){near='door';nd=d;break}if(!near&&cat.visible&&dist(cat.position.x,cat.position.z)<1.7)near='cat'}
+ $('pr').textContent=ms?'':near==='phone'?'按住【互动 / E】偷手机':near==='fl'?'点【互动 / E】拿起手电筒':near==='door'?'点【互动 / E】开门（在绿区停）':near==='cat'?'点【互动 / E】摸猫安抚':near==='bed'?'点【互动 / E】躺回床上装睡':'';
+ if(ms||(near==='phone'&&act)){fwd=str=0;l=0}
+ const sp=run?3:1.2,dx=(-Math.sin(yaw)*fwd+Math.cos(yaw)*str)*sp*dt,dz=(-Math.cos(yaw)*fwd-Math.sin(yaw)*str)*sp*dt,zn=zone(p.x);
+ if(!blocked(p.x+dx,p.z))p.x+=dx;if(!blocked(p.x,p.z+dz))p.z+=dz;
+ if(l>.1&&run)aw+=(zn==='st'?20:13)*dt*(frozen>0?1.5:1);
+ if(frozen>0){frozen-=dt;if(l>.1)aw+=40*dt;if(flOn)aw+=15*dt}
+ if(jumpReq&&jh===0&&!ms){jv=3.4;jh=.001;if(frozen>0)noise(15,'蹦跳声！')}jumpReq=0;
+ if(jh>0){jv-=9.8*dt;jh+=jv*dt;if(jh<=0){jh=0;jv=0;noise(9,'落地声！')}}
+ bobT+=l*sp*dt;{const s_=Math.floor(bobT/(run?1:.7));if(s_!==stepN){stepN=s_;if(jh===0&&l>.1)S.step(run,zn)}}by+=(gnd(p.x)-by)*Math.min(1,dt*14);
+ cam.position.set(p.x,by+1.55+jh+Math.sin(bobT*5)*.03*(run?1.6:1),p.z);cam.rotation.set(pitch,yaw,0);
+ for(const c of creaks){const inn=inB(c,p.x,p.z);if(inn&&!c.on&&jh<.15){c.on=true;noise(run?18:9,'地板吱呀！')}if(!inn)c.on=false}
+ for(const i of items)if(!i.hit&&jh<.25&&dist(i.x,i.z)<.5)knock(i);
+ // interact
+ if(ms){ms.p+=ms.d*dt*.95;if(ms.p>1){ms.p=1;ms.d=-1}if(ms.p<0){ms.p=0;ms.d=1}
+  $('mk').style.left=ms.p*236+'px';
+  if(ap){const d=Math.abs(ms.p-ms.z);ms.door.open=true;ms.door.col.on=false;$('mt').style.display='none';ms=null;
+   if(d<.1){toast('轻轻推开了门…','#9fe8b0');S.door(0)}else if(d<.25)noise(9,'门吱呀响了');else noise(24,'门发出刺耳的吱——嘎！')}}
+ else if(near==='phone'){if(act){hold+=dt/1.6;aw+=2.5*dt}else hold=Math.max(0,hold-dt*2);
+  if(hold>=1){hasPhone=true;hold=0;phone.visible=pl.visible=false;S.win();toast('手机到手！快悄悄带回二楼，躺回床上！','#6ab4ff',4);aw=Math.min(aw+8,95);evT=Math.min(evT,4);return}
+  if(hold>0)$('pr').textContent='偷手机中…别松手 '+Math.round(hold*100)+'%'}
+ else{hold=0;
+  if(near==='fl'&&ap){S.click();hasFL=true;flOn=true;flp.visible=fpl.visible=false;flm.visible=true;toast('拿到手电筒了！按 F / 【手电】开关','#ffd860',3)}
+  if(near==='door'&&ap){ms={p:0,d:1,z:rnd(.3,.6),door:nd};$('mt').style.display='block';$('mg').style.left=(ms.z-.1)*236+'px';$('mg').style.width='47px'}
+  if(near==='bed'&&ap){state='won';S.win();document.exitPointerLock&&document.exitPointerLock();show('📱 手机成功偷回来了！',`全程用时 ${gt.toFixed(0)} 秒<br>最高清醒值 ${Math.round(peak)}%`+(peak<40?'<br>幽灵级潜行！':peak>85?'<br>差一点就被打死了……':''),'再来一局');return}if(near==='cat'&&ap){S.purr();catS.calm=20;toast('摸摸猫头…咕噜～','#9fe8b0');aw=Math.max(0,aw-4)}}
+ // doors anim
+ for(const d of doors){const t=d.open?-Math.PI/2:0;d.ang+=(t-d.ang)*Math.min(1,dt*5);d.g.rotation.y=d.ang}
+ // flashlight
+ if(flOn){bat-=1.0*dt;if(bat<=0){bat=0;flOn=false;toast('手电没电了！','#ff6b5b',2.5)}}
+ spot.intensity=flOn?(bat<20?(Math.random()<.15?.3:2.6):3):0;flm.material.color.setHex(flOn?0xffe9a0:0x555c6a);
+ if(zn==='bd'&&flOn){cam.getWorldDirection(tmp);const bx=38.5-p.x,bz=1.4-p.z,bd=Math.hypot(bx,bz);if((tmp.x*bx+tmp.z*bz)/(bd*Math.hypot(tmp.x,tmp.z)+1e-6)>.8&&bd<8){aw+=15*dt;bt-=dt;if(bt<=0){toast('手电光照到爸妈脸上！','#ff6b5b');bt=1.2}}}
+ // cat
+ if((zn==='up'||zn==='lv')&&catZ!==zn){catZ=zn;cat.visible=true;if(zn==='up')cat.position.set(rnd(7,10),0,rnd(2.6,3.4));else cat.position.set(rnd(18,30),0,rnd(1,8));catS.calm=0;catS.tm=rnd(5,9)}
+ else if(zn==='st'||zn==='bd'){cat.visible=false;catZ=''}
+ if(cat.visible){catS.calm-=dt;catS.tm-=dt;const cx=p.x-cat.position.x,cz=p.z-cat.position.z,d=Math.hypot(cx,cz);
+  if(catS.calm<=0&&d>1){cat.position.x+=cx/d*.9*dt;cat.position.z+=cz/d*.9*dt;cat.rotation.y=-Math.atan2(cz,cx)}
+  if(catS.calm<=0&&d<1)aw+=3*dt;cat.position.y=gnd(cat.position.x);eyes.visible=catS.calm<=0;
+  if(catS.tm<=0){catS.tm=rnd(7,13);if(catS.calm<=0)noise(11,'喵～！')}}
+ // sleepers breathe
+ heads.forEach((h,i)=>h.position.y=.72+Math.sin(gt*2+i)*.01);phone.material.color.setHex(Math.sin(gt*3)>0?0x6ab4ff:0x2a5a9a);
+ micTick(dt);evT-=dt;if(evT<=0){evT=rnd(11,20);doEvent()}
+ flash-=dt;toastT-=dt;aw=Math.max(0,aw-(hasPhone?1.1:1.6)*dt);if(aw>peak)peak=aw;hb-=dt;if(aw>45&&hb<=0){hb=Math.max(.35,1.1-aw/100*.8);S.beat(Math.min(1,aw/100))}sn-=dt;if(zn==='bd'&&sn<=0){sn=rnd(3,4.5);S.snore()}
+ amb.intensity=flash>0?2.6:.55;
+ if(aw>=100){aw=100;state='caught';caughtT=0;hitDone=0;S.whoosh();ms=null;$('mt').style.display='none';cam.getWorldDirection(fdir);fdir.y=0;fdir.normalize().negate();amb.intensity=2.2;spot.intensity=0;dad.visible=true;dad.scale.setScalar(1.2);document.exitPointerLock&&document.exitPointerLock()}
+}
+function hud(){
+ $('fill').style.width=Math.min(100,aw)+'%';$('fill').style.background=aw<40?'#3fae6a':aw<70?'#d9a420':'#e23b3b';
+ $('bt').textContent=(aw<30?'😴':aw<60?'😪':aw<85?'😳':'😡')+' 爸妈清醒值 '+Math.round(aw)+'%';
+ $('sub').innerHTML=(hasPhone?'📱已到手，回二楼睡觉 · ':'')+(hasFL?'🔦 电量 '+Math.round(bat)+'%'+(flOn?' 亮':' 灭')+' · ':'🔦 未拿到 · ')+gt.toFixed(0)+'s';
+ $('vig').style.opacity=aw>55&&state==='play'?Math.min(.9,(aw-55)/45)*(.7+.3*Math.sin(gt*6)):0;$('fl').style.opacity=flash>0?.5:0;
+ $('toast').style.opacity=toastT>0?1:0;$('frz').textContent=frozen>0&&state==='play'?evtxt+' '+frozen.toFixed(1)+'s':''}
+// ---- overlay & input
+const ov=$('ov');
+function show(h,b,btn){ov.innerHTML=`<h1>${h}</h1><p>${b}</p><button class="go" id="go">${btn}</button>`;ov.style.display='flex';$('go').onclick=()=>{S.init();ov.style.display='none';reset();state='play';if(matchMedia('(pointer:fine)').matches)try{cv.requestPointerLock()}catch(e){}}}
+addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();if(e.code==='Space'&&!k.Space)jumpReq=1;if(e.code==='KeyF')togFL();if(e.code==='KeyM'&&!k.KeyM)micToggle();k[e.code]=1});
+addEventListener('keyup',e=>{k[e.code]=0});
+function togFL(){if(state==='play'&&hasFL&&bat>0){flOn=!flOn;S.click()}}
+let lookId=null,lx=0,ly=0;
+function look(dx,dy,s){yaw-=dx*s;pitch=Math.max(-1.35,Math.min(1.35,pitch-dy*s))}
+cv.addEventListener('pointerdown',e=>{if(state!=='play')return;if(e.pointerType==='mouse'){try{cv.requestPointerLock()}catch(x){}}else{lookId=e.pointerId;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)}});
+cv.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){if(document.pointerLockElement===cv)look(e.movementX,e.movementY,.0025)}else if(e.pointerId===lookId){look(e.clientX-lx,e.clientY-ly,.005);lx=e.clientX;ly=e.clientY}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,e=>{if(e.pointerId===lookId)lookId=null}));
+const joy=$('joy'),kn=$('kn');
+function jm(e){const r=joy.getBoundingClientRect();let dx=(e.clientX-r.left-r.width/2)/(r.width/2),dy=(e.clientY-r.top-r.height/2)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}jx=dx;jy=dy;jmag=Math.min(1,m);kn.style.transform=`translate(${dx*40}px,${dy*40}px)`}
+function jend(){joyId=null;jx=jy=jmag=0;kn.style.transform=''}
+joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId);jm(e)});
+joy.addEventListener('pointermove',e=>{if(joyId===e.pointerId)jm(e)});joy.addEventListener('pointerup',jend);joy.addEventListener('pointercancel',jend);
+$('bj').addEventListener('pointerdown',e=>{e.preventDefault();jumpReq=1});$('bf').addEventListener('pointerdown',e=>{e.preventDefault();togFL()});
+const ba=$('ba');ba.addEventListener('pointerdown',e=>{e.preventDefault();ba.setPointerCapture(e.pointerId);bA=1});['pointerup','pointercancel'].forEach(t=>ba.addEventListener(t,()=>{bA=0}));
+document.addEventListener('contextmenu',e=>e.preventDefault());
+let micOn=false,micLv=0,micBase=0,micCal=0,micS=null,micA=null,micD=null,micC=null,mw=0;
+async function micToggle(){
+ if(micOn){micOn=false;micS&&micS.getTracks().forEach(t=>t.stop());micC&&micC.close();micS=micC=micA=null;$('bm').textContent='🎤 关';$('mic').style.display='none';micLv=0;toast('麦克风检测已关闭','#9aa0b8');return}
+ try{micS=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+  micC=new(window.AudioContext||window.webkitAudioContext)();const src=micC.createMediaStreamSource(micS);micA=micC.createAnalyser();micA.fftSize=1024;src.connect(micA);micD=new Float32Array(micA.fftSize);
+  micOn=true;micCal=1.5;micBase=0;$('bm').textContent='🎤 开';$('mic').style.display='block';toast('麦克风已开启：校准环境音中，请先保持安静','#6ab4ff',3)}
+ catch(e){toast('无法使用麦克风（未授权或不支持）','#ff6b5b',3)}}
+function micTick(dt){if(!micOn||!micA)return;micA.getFloatTimeDomainData(micD);let s=0;for(let i=0;i<micD.length;i++)s+=micD[i]*micD[i];const r=Math.sqrt(s/micD.length);micLv+=(r-micLv)*Math.min(1,dt*12);
+ if(micCal>0){micCal-=dt;micBase=Math.max(micBase,r);$('mf').style.width='0%';if(micCal<=0)toast('校准完成，别出声！','#9fe8b0');return}
+ const thr=Math.max(.1,micBase*2.5+.05);$('mf').style.width=Math.min(100,micLv/(thr*2)*100)+'%';$('mf').style.background=micLv>thr?'#ff5050':'#6ab4ff';
+ if(micLv>thr){aw+=(micLv-thr)*260*dt*(frozen>0?1.5:1);mw-=dt;if(mw<=0){mw=1;toast('声音太大了！爸妈要醒了！','#ff6b5b')}}}
+$('bm').addEventListener('pointerdown',e=>{e.preventDefault();micToggle()});
+let last=0;function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;upd(dt);hud();ren.render(scene,cam);requestAnimationFrame(loop)}
+reset();cam.position.set(p.x,4.55,p.z);cam.rotation.set(0,yaw,0);
+show('📱 深夜偷手机 3D','爸妈睡着了，你的手机被没收在他们床头柜上。<br>先拿起桌上的<b>手电筒</b>，摸黑下楼，穿过客厅，溜进爸妈卧室把手机偷回来！<br><br>走太快、蹦跳、碰倒杯子、开门太响、猫叫、<b>手电照到爸妈</b>，都会提高清醒值，满了老爸会飞过来拿棍子打你。<br><br>键鼠：点击画面锁定鼠标，WASD 移动，Shift 跑（很吵），空格跳，E 互动，F 手电<br>手机：左摇杆移动（推到外圈=跑），右侧滑动转视角<br>🎤 右上角（或按 M）可开启麦克风检测：你说话或发出的声音太大，会直接涨清醒值。建议戴耳机，随时可关闭','开始行动');
+requestAnimationFrame(loop);
+</script></body></html>
