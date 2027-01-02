@@ -962,6 +962,73 @@ const mkSnow=(kind)=>{
  function carve(x0,x1,zc,w,depth,ramp,sh){for(let j=0;j<HF_W;j++){const z=-HF_H+j*HF_C,dz=Math.abs(z-zc);if(dz>w/2+sh)continue;let a=clamp((w/2+sh-dz)/sh,0,1);a=a*a*(3-2*a);
    for(let i=0;i<HF_W;i++){const x=-HF_H+i*HF_C;if(x<x0||x>x1)continue;let b=clamp(Math.min(x-x0,x1-x)/ramp,0,1);b=b*b*(3-2*b);const k=j*HF_W+i;HFD[k]=Math.min(HFD[k],-depth*a*b);}}}
  function syncAll(){for(let k=0;k<HF_W*HF_W;k++)hfPos.array[k*3+1]=HFD[k];hfPos.needsUpdate=true;geo.computeVertexNormals();hfNor.needsUpdate=true;}
+ if(kind==='mian')return (function(){
+ FLAGS=[];const myFlags=FLAGS;
+ const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
+ const FL=[['A1',-62,36],['A2',-66,0],['A3',-62,-36],['B',0,0],['C',60,42],['E',60,-42]];
+ const HQ=[[0,94],[0,-94]];
+ // 丘陵 [x, z, 半径, 高]；坡度都压在能走上去的范围内
+ const MND=[[0,0,36,7],[-24,52,22,4.5],[24,-52,22,4.5],[-24,-52,22,4.5],[24,52,22,4.5],[38,0,18,3.6],[92,0,28,7],[-100,58,24,6],[-100,-58,24,6],[-4,40,15,2.6],[4,-40,15,2.6],[88,78,26,6],[88,-78,26,6]];
+ const FLT=[[-66,0,27,56],[60,42,24,18],[60,-42,24,18],[0,94,20,9],[0,-94,20,9]];
+ function shape(){for(let j=0;j<HF_W;j++){const z=-HF_H+j*HF_C;for(let i=0;i<HF_W;i++){const x=-HF_H+i*HF_C;let h=0;
+   for(const m of MND){const d=Math.hypot(x-m[0],z-m[1])/m[2];if(d<1)h=Math.max(h,m[3]*sm(1,.3,d));}
+   if(h>0)h+=(Math.sin(x*.23+z*.11)*.22+Math.sin(x*.09-z*.31)*.16)*sm(0,2,h)*sm(9,16,Math.hypot(x,z));
+   for(const f of FLT){const dd=Math.hypot(Math.max(0,Math.abs(x-f[0])-f[2]),Math.max(0,Math.abs(z-f[1])-f[3]));if(dd<6)h*=sm(0,6,dd);}
+   HFD[j*HF_W+i]=Math.max(0,h);}}}
+ shape();syncAll();
+ const M=(c,r,mt)=>new THREE.MeshStandardMaterial({color:lin(c),roughness:r||.85,metalness:mt||0});
+ const wall=M(0x9a9f9c),wall2=M(0x8a6f58),roof=M(0x4a5258),shelf=M(0x3c4650,.6,.3),crate=M(0x8a6a3e),rock=M(0x8b8272,.95),leaf=M(0x4d6b3a),step=M(0x777f86),lamp=new THREE.MeshBasicMaterial({color:lin(0xffe6b0)});
+ const CC=CONTAINER_COLORS.map(c=>M(parseInt(c.slice(1),16),.7,.2));
+ let seed=23;const rn=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ // 仓库：四面开门，里面有货架和箱子；mez=带二层平台和楼梯
+ const ROOMS=[];
+ function house(x0,z0,x1,z1,H,mat,mez){const t=.4,cx=(x0+x1)/2,cz=(z0+z1)/2,D2=2.1,DH=3.2;ROOMS.push([x0,z0,x1,z1]);
+  for(const z of [z0,z1-t]){bm(x0,0,z,cx-D2,H,z+t,mat);bm(cx+D2,0,z,x1,H,z+t,mat);bm(cx-D2,DH,z,cx+D2,H,z+t,mat);}
+  for(const x of [x0,x1-t]){bm(x,0,z0+t,x+t,H,cz-D2,mat);bm(x,0,cz+D2,x+t,H,z1-t,mat);bm(x,DH,cz-D2,x+t,H,cz+D2,mat);}
+  bm(x0-.3,H,z0-.3,x1+.3,H+.3,z1+.3,roof,true,true);
+  bm(cx-1.5,H-.2,cz-.2,cx+1.5,H-.1,cz+.2,lamp,false);
+  for(let x=x0+3.2;x<x1-3.5;x+=4.4){if(Math.abs(x+.5-cx)<2.6)continue;bm(x,0,z0+3,x+1,2.2,cz-2.6,shelf);bm(x,0,cz+2.6,x+1,2.2,z1-3,shelf);}
+  for(let k=0;k<3;k++){const x=x0+1+rn()*(x1-x0-3),z=rn()<.5?z0+.8:z1-2;if(Math.abs(x+.6-cx)<3.2)continue;bm(x,0,z,x+1.2,1.1,z+1.2,crate,true,true);}
+  if(mez){bm(x0+t,3.2,z0+t,x0+3.6,3.5,z1-t,step,true,true);for(let k=0;k<8;k++)bm(x0+3.6+k*.55,0,z1-t-1.8,x0+4.15+k*.55,3.5-(k+1)*.4,z1-t,step,true,true);bm(x0+3.5,3.5,z0+t,x0+3.6,4.5,z1-t-2,shelf,false);}}
+ // A 区仓库群
+ house(-90,22,-73,48,6.4,wall,true);house(-54,14,-40,30,5.4,wall2);house(-90,-13,-76,13,6,wall2,true);house(-54,-30,-40,-14,5.4,wall);house(-90,-48,-73,-22,6.4,wall,true);house(-56,42,-42,52,4.6,wall);house(-56,-52,-42,-42,4.6,wall2);
+ // C / E 的仓库（南北对称）
+ for(const s of [1,-1]){const Z=(a,b)=>s>0?[a,b]:[-b,-a];let p=Z(47,58);house(70,p[0]-14,84,p[1]-2,5.6,wall,true);p=Z(26,34);house(42,p[0],54,p[1],4.4,wall2);}
+ // 集装箱与箱子
+ const EX=[...ROOMS.map(r=>[r[0]-2,r[1]-2,r[2]+2,r[3]+2]),...FL.map(f=>[f[1]-7,f[2]-7,f[1]+7,f[2]+7]),[-14,80,14,104],[-14,-104,14,-80]];
+ const hit=(a,b,m)=>a[0]-m<b[2]&&a[2]+m>b[0]&&a[1]-m<b[3]&&a[3]+m>b[1];
+ function scatter(n,x0,x1,z0,z1){for(let i=0,k=0;i<600&&k<n;i++){const x=x0+rn()*(x1-x0),z=z0+rn()*(z1-z0),rot=rn()<.5,hx=rot?1.25:3.05,hz=rot?3.05:1.25,r=[x-hx,z-hz,x+hx,z+hz];
+   if(EX.some(e=>hit(r,e,1.4))||hfAt(x,z)>.3)continue;EX.push(r);const m=CC[(rn()*CC.length)|0];bm(r[0],0,r[1],r[2],2.6,r[3],m);if(rn()<.35)bm(r[0],2.6,r[1],r[2],5.2,r[3],CC[(rn()*CC.length)|0]);k++;}}
+ scatter(16,-94,-36,-56,56);scatter(7,36,86,24,62);scatter(7,36,86,-62,-24);scatter(8,-30,30,60,78);scatter(8,-30,30,-78,-60);
+ // 树和石头
+ for(let i=0,n=0;i<1500&&n<90;i++){const x=(rn()-.5)*210,z=(rn()-.5)*210,r=[x-1,z-1,x+1,z+1];if(EX.some(e=>hit(r,e,2)))continue;const b=hfAt(x,z);EX.push(r);
+  if(n%3){bm(x-.22,b-.2,z-.22,x+.22,b+2.4,z+.22,crate);const c=new THREE.Mesh(new THREE.ConeGeometry(1.6,3.6,7),leaf);c.position.set(x,b+3.8,z);c.castShadow=true;g.add(c);}
+  else{const w=.7+rn()*1.1;bm(x-w,b-.4,z-w,x+w,b+.9+rn()*1.2,z+w,rock,true,true);}n++;}
+ // 旗点
+ for(const [nm,x,z] of FL){const y=hfAt(x,z),pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,5,8),shelf);pole.position.set(x,y+2.5,z);g.add(pole);
+  const mat=new THREE.MeshStandardMaterial({color:0xeeeeee,roughness:.8,side:THREE.DoubleSide}),ban=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.2),mat);ban.position.set(x+.95,y+4.2,z);g.add(ban);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,70,10,1,true),new THREE.MeshBasicMaterial({color:0xeeeeee,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.set(x,y+35,z);g.add(beam);
+  myFlags.push({name:nm,sec:nm[0],x,z,y,v:new V3(x,0,z),own:0,real:0,prog:0,f:null,mat,ban,beam,pn:0,en:0,an:0,dn:0,lock:false,val:0});
+  const sb=(a,b,c,d)=>bm(a,y-.3,b,c,y+1,d,sandMat);sb(x-2,z+3.4,x+2,z+4.2);sb(x-2,z-4.2,x+2,z-3.4);}
+ // 补给站：步兵（弹药箱）与载具（黄圈）
+ const sup=[];
+ const inf=(x,z)=>{const y=hfAt(x,z);bm(x-.7,y-.2,z-.45,x+.7,y+.8,z+.45,M(0x3f6b45),true,true);for(let k=-1;k<=1;k++){const b=new THREE.Mesh(boxGeo,lamp);b.scale.set(.12,.34,.02);b.position.set(x+k*.25,y+.45,z+.47);g.add(b);}sup.push({type:'inf',x,z});};
+ const veh=(x,z)=>{const y=hfAt(x,z);const r=new THREE.Mesh(new THREE.RingGeometry(3.2,3.8,32),new THREE.MeshBasicMaterial({color:0xffc830,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.set(x,y+.09,z);g.add(r);bm(x+4,y-.2,z-.5,x+5,y+1.5,z+.5,M(0xc79a2a),true);sup.push({type:'veh',x,z});};
+ for(const f of FL)inf(f[1]+5.2,f[2]+1.6);
+ for(const s of [1,-1]){inf(-9,s*90);veh(11,s*88);}veh(-34,0);veh(46,42);veh(46,-42);
+ function paintBase(){fx.fillStyle='#8f9a62';fx.fillRect(0,0,FPTS,FPTS);for(let i=0;i<110;i++){const x=Math.random()*FPTS,y=Math.random()*FPTS,r=rand(.03,.1)*FPTS,gr=fx.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,i%2?'rgba(120,96,60,.3)':'rgba(168,178,110,.24)');gr.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=gr;fx.fillRect(x-r,y-r,r*2,r*2);}
+  const k=FPTS/(HF_H*2),P2=v=>(v+HF_H)*k;fx.fillStyle='#8a857a';for(const f of [FLT[0],FLT[1],FLT[2]])fx.fillRect(P2(f[0]-f[2]),P2(f[1]-f[3]),f[2]*2*k,f[3]*2*k);
+  speck(fx,FPTS,FPTS,Math.min(30000,FPTS*FPTS/120)|0,.07,true);FPTEX.needsUpdate=true;}
+ far.material.color.copy(lin(0x7d8858));
+ const mk=z=>{const a=[];for(let k=0;k<12;k++)a.push([-9+(k%6)*3.6,z+(k<6?-1.6:1.6)]);return a;};
+ const api={group:g,boxes:bx,r:114,name:'丘陵货场',sites:[],atk:mk(96),def:mk(-96),ground:null,snow:true,sandy:true,shovels:[],flags:myFlags,sup,hq:HQ,
+  bind(){hfPos=geo.attributes.position;hfNor=geo.attributes.normal;FPCTX=fx;FPTEX=myTEX;FPTS=myTS;FLAGS=myFlags;NODIG=ROOMS.map(r=>[r[0]-1,r[1]-1,r[2]+1,r[3]+1]);FPC1='rgba(90,72,44,.5)';FPC2='rgba(150,130,90,.05)';},
+  reset(){shape();syncAll();hfDirty=null;FP.length=0;paintBase();navDirtyT=0;for(const f of myFlags){f.own=0;f.prog=0;f.mat.color.setHex(0xeeeeee);f.beam.material.color.setHex(0xeeeeee);}},
+  relief(){if(api._rel)return api._rel;const [c,x]=mkC(HF_W,HF_W),im=x.createImageData(HF_W,HF_W);
+   for(let j=0;j<HF_W;j++)for(let i=0;i<HF_W;i++){const wx=-HF_H+i*HF_C,wz=-HF_H+j*HF_C,h=HFD[j*HF_W+i];let r=84+h*15,gg=100+h*13,b=62+h*10;for(const R of ROOMS)if(wx>R[0]&&wx<R[2]&&wz>R[1]&&wz<R[3]){r=150;gg=154;b=160;}
+    const k=(j*HF_W+i)*4;im.data[k]=r;im.data[k+1]=gg;im.data[k+2]=b;im.data[k+3]=255;}
+   x.putImageData(im,0,0);return api._rel=c;}};
+ return api;})();
   if(kind==='rail')return (function(){
  FLAGS=[];const myFlags=FLAGS;
  const sm=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);};
@@ -1206,6 +1273,7 @@ const mkSnow=(kind)=>{
 const STORM=mkSnow('storm');
 const RIDGE=mkSnow('ridge');
 const RAIL=mkSnow('rail');
+const MIAN=mkSnow('mian');
 const ENVS={
  rail:{sky:[[.42,.58,.82],[.8,.78,.74],[.96,.86,.68],[.75,.62,.44]],sunC:[1,.86,.62],fog:0xe3c995,fd:.0075,hs:0xcfd9e8,hg:0x9a7d52,hi:.9,sc:0xffe6bd,si:3.0,sun:[.5,.6,-.45],exp:1.0,sh:60},
  yard:{sky:[[.16,.27,.46],[.55,.52,.58],[.89,.65,.49],[.33,.27,.24]],sunC:[1,.55,.25],fog:0xe3a57d,fd:.0105,hs:0xaec7ee,hg:0x6a5444,hi:.55,sc:0xffc089,si:3.0,sun:[-.62,.34,-.71],exp:1.0},
@@ -1470,7 +1538,8 @@ const MAPS={
  ridge:Object.assign(RIDGE,{env:ENVS.ridge,protect:true}),
  rail:Object.assign(RAIL,{env:ENVS.rail,protect:true}),
  hosp:Object.assign(HOSP,{env:ENVS.hosp}),
- harbor:Object.assign(HARBOR,{env:ENVS.harbor})};
+ harbor:Object.assign(HARBOR,{env:ENVS.harbor}),
+ mian:Object.assign(MIAN,{env:ENVS.sand,protect:true})};
 let SITES=MAPS.yard.sites,curMap='yard',curEnv=ENVS.yard;
 // 下雪
 let SNOWN=1400;
@@ -1632,7 +1701,7 @@ const WORIG={};
 /* ---------------- input: desktop ---------------- */
 let locked=false,lockFailed=false;
 canvas.addEventListener('click',()=>{if(Game.state==='play'&&!isTouch&&!locked)requestLock();});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(!locked&&Game.state==='play'&&!lockFailed&&!(D.bk&&D.bk.depOpen)&&!(Game.dev&&DEV.open))pause();});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===canvas;if(!locked&&Game.state==='play'&&!lockFailed&&!(D.bk&&D.bk.depOpen)&&!(typeof MF!=='undefined'&&MF&&MF.tab)&&!(Game.dev&&DEV.open))pause();});
 document.addEventListener('pointerlockerror',()=>{lockFailed=true;});
 document.addEventListener('mousemove',e=>{if(Game.state!=='play'||isTouch)return;if(!locked&&!lockFailed)return;look(e.movementX||0,e.movementY||0,.0022);});
 const CTL={f:'hold',a:isTouch?'tog':'hold',af:false};
@@ -2015,5 +2084,61 @@ document.addEventListener('keydown',e=>{if(e.repeat||Game.mode!=='demo'||D.rule!
 {const u0=bkBotUp;bkBotUp=function(s,by){u0(s,by);if(D.rule==='bk'&&s.friend&&by&&by!==P&&by!==PU&&by.name&&hDist(s.pos,P.pos)<30&&bkxOnce('rev',10))bkxShout('revive','撑住，我拉你起来！',true,by);};
  const k0=bkKill;bkKill=function(s,byP,head){k0(s,byP,head);if(!D.over&&D.bk&&s.team!==D.side&&!byP&&Math.random()<.3&&bkxOnce('kill',14))bkxShout('kill','放倒一个！');};}
 {const d0=bkDrones;bkDrones=function(dt){d0(dt);bkxTick(dt);};const c0=bkCleanup;bkCleanup=function(){bkxClear();c0();};}
+/* ================= 面：大地图占领战 ================= */
+let MF=null,MF_SEL=false,MF_TARGET=3300;
+const MF_AMMO={tank:20,heli:400};
+const mfOn=()=>!!MF&&Game.mode==='demo'&&D.rule==='bf';
+const mfTeam=fr=>fr?D.side:(D.side==='atk'?'def':'atk');
+{const s0=setWorld;setWorld=function(id,demo){if(id==='storm'&&MF_SEL&&demo!==false&&Game.mode==='demo'&&D.rule==='bf')id='mian';return s0(id,demo);};}
+const mfY=(x,z)=>Math.max(hfAt(x,z),0);
+{const p0=pickSpawn;pickSpawn=function(team,i){if(!mfOn()||!FLAGS.length)return p0(team,i);const L=mfPoints(team),own=team===D.side?1:-1,fwd=L.filter(q=>!q.hq&&!q.hot);
+ let q=L[0];if(fwd.length&&Math.random()<.65){const goal=FLAGS.filter(f=>f.own!==own);q=goal.length?fwd.slice().sort((a,b)=>Math.min(...goal.map(g=>Math.hypot(g.x-a.x,g.z-a.z)))-Math.min(...goal.map(g=>Math.hypot(g.x-b.x,g.z-b.z))))[0]:fwd[(Math.random()*fwd.length)|0];}
+ return mfFree(q.x+rand(-6,6),q.z+rand(-6,6));};}
+{const m0=makeSoldier;makeSoldier=function(team,friend,i,re){const s=m0(team,friend,i,re);if(mfOn()){s.pos.y=mfY(s.pos.x,s.pos.z);s.m.g.position.copy(s.pos);}return s;};}
+{const v0=vehInit;vehInit=function(){if(!mfOn())return v0();VEH.forEach(v=>scene.remove(v.g));VEH.length=0;
+ for(const [team,sg] of [['atk',1],['def',-1]]){vehMake('tank',team,-16,86*sg);vehMake('tank',team,18,94*sg);vehMake('heli',team,30,92*sg);}};}
+/* 开局 */
+{const b0=bfStart;bfStart=function(){mfEnd();if(!MF_SEL||curMap!=='mian')return b0();
+ MF={target:MF_TARGET,warn:Math.round(MF_TARGET*3000/3300),hold:[0,0],ps:0,said:[false,false],tab:false,sel:null,ammo:new Map(),prev:new Map(),cd:{tank:0,heli:0},kills:0,scan:0};
+ const keep=BF.TK;BF.TK=1e6;b0();BF.TK=keep;
+ enemies.forEach(e=>scene.remove(e.m.g));enemies.length=0;allies.forEach(a=>scene.remove(a.m.g));allies.length=0;
+ const N=isTouch?9:12;for(let i=1;i<N;i++)allies.push(makeSoldier(D.side,true,i));for(let i=0;i<N;i++)enemies.push(makeSoldier(mfTeam(false),false,i));
+ P.pos.y=mfY(P.pos.x,P.pos.z);P.hasShovel=true;D.assignT=0;mfUI().hidden=false;document.body.classList.add('mf');
+ banner('面 · 丘陵货场','先到 '+MF.target+' 票');feed('按 B 或点“平板”呼叫载具 · 阵亡后在平板上选复活点');updateHUD(true);};}
+const mfScore=fr=>Math.floor((1e6-(fr?D.tkThem:D.tkUs))+(MF?MF.hold[fr?0:1]:0));
+{const c0=bfCheck;bfCheck=function(){if(!mfOn())return c0();if(D.over)return;const a=mfScore(true),b=mfScore(false);
+ for(const [i,v,msg] of [[0,a,'敌方大势已去'],[1,b,'大势已去']])if(v>=MF.warn&&!MF.said[i]){MF.said[i]=true;banner(msg,(i?'敌方':'我方')+'已经 '+v+' 票');SND.klaxon();}
+ if(a<MF.target&&b<MF.target)return;D.over=true;D.us=a;D.them=b;mfClose();banner(a>=b?'胜利':'失败','票数 '+a+' : '+b);
+ setTimeout(()=>{if(mfOn()&&D.over&&Game.state==='play'){matchEnd();$('dWaveL').textContent='票数';}},1800);};}
+{const f0=bfFlags;bfFlags=function(dt){if(!mfOn())return f0(dt);const owned=FLAGS.map(f=>f.own),prog=FLAGS.map(f=>f.prog);D.bleed=0;f0(dt);
+ FLAGS.forEach((f,i)=>{if(f.own===1)MF.hold[0]+=dt/10;else if(f.own===-1)MF.hold[1]+=dt/10;
+  if(f.prog>prog[i]&&f.own!==1&&f.pn)MF.hold[0]+=dt/10;else if(f.prog<prog[i]&&f.own!==-1&&f.en)MF.hold[1]+=dt/10;
+  if(f.own===1&&owned[i]!==1&&!P.dead&&Math.hypot(P.pos.x-f.x,P.pos.z-f.z)<6){MF.ps+=200;feed('占领据点 +200',true);}});
+ bfCheck();};}
+{const k0=bfKill;bfKill=function(s){k0(s);if(mfOn()&&!s.friend&&Game.kills>MF.kills){MF.ps+=100*(Game.kills-MF.kills);MF.kills=Game.kills;}};}
+{const r0=bfRespawnPlayer;bfRespawnPlayer=function(){if(!mfOn())return r0();if(!MF.tab)mfOpenTab();};}
+document.addEventListener('keydown',e=>{if(!mfOn()||Game.state!=='play'||e.repeat)return;if(e.code==='KeyB'){if(MF.tab){if(!P.dead)mfClose();}else mfOpenTab();}if(P.veh&&e.code==='Digit6')mfUpgrade('armor');if(P.veh&&e.code==='Digit7')mfUpgrade('gun');});
+{const p0=vehPlayer;vehPlayer=function(dt){const v=P.veh;if(!mfOn()||!v||!MAPS.mian.sup)return p0(dt);
+ if(!MF.ammo.has(v))MF.ammo.set(v,MF_AMMO[v.type]||0);const n=MF.ammo.get(v),cd=v.cd,fire=IN.fire;if(n<=0)IN.fire=false;p0(dt);IN.fire=fire;
+ if(v.cd>cd+.01&&n>0){MF.ammo.set(v,n-1);if(v.up&&v.up.gun)v.cd*=.65;}};}
+{const u0=vehUpdate;vehUpdate=function(dt){u0(dt);if(!mfOn()||dt<=0)return;
+ for(const v of VEH){if(!v.alive){MF.prev.delete(v);MF.ammo.delete(v);v.up=null;v.max=v.type==='tank'?700:320;if(v.extra)v.respT=1e12;continue;}
+  const q=MF.prev.get(v);MF.prev.set(v,[v.x,v.z]);if(!q)continue;const sp=Math.hypot(v.x-q[0],v.z-q[1])/dt,low=v.y-Math.max(hfAt(v.x,v.z),0)<1.6;
+  if(mfStation('veh',v.x,v.z,8)&&low){v.hp=Math.min(v.max,v.hp+80*dt);const full=Math.round(MF_AMMO[v.type]*(v.up&&v.up.gun?1.5:1));if(v===P.veh&&(MF.ammo.get(v)||0)<full){MF.ammo.set(v,Math.min(full,Math.max(0,MF.ammo.get(v)||0)+full*dt/4));}}
+  if(sp<3.2||sp>40||!low)continue; // 撞人
+  for(const s of (v.friend?enemies:allies)){if(!s.alive||Math.hypot(s.pos.x-v.x,s.pos.z-v.z)>2.5||Math.abs(s.pos.y-v.y)>2.5)continue;
+   if(v===P.veh&&v.friend){damageEnemy(s,999,false,s.pos.clone().setY(s.pos.y+1),new V3(s.pos.x-v.x,0,s.pos.z-v.z).normalize());feed('撞飞了 '+s.name,true);}else damageSoldier(s,999,{pos:new V3(v.x,v.y,v.z),name:v.type==='tank'?'坦克':'直升机',friend:v.friend,alive:false});SND.bonk();}
+  if(!v.friend&&!P.dead&&!P.veh&&Math.hypot(P.pos.x-v.x,P.pos.z-v.z)<2.5&&Math.abs(P.pos.y-v.y)<2.5)hurtPlayer(999,new V3(v.x,v.y,v.z));}};}
+{const u0=updateBf;updateBf=function(dt){u0(dt);mfTick(dt);};}
+{const h0=bfHUD;bfHUD=function(){h0();if(!mfOn())return;const a=mfScore(true),b=mfScore(false),pc=v=>Math.min(100,v/MF.target*100).toFixed(1);
+ setT('waveN',`<span style="color:#6fb6ff">我方 ${a}</span> <span style="opacity:.55">/ ${MF.target} /</span> <span style="color:#ff6a5a">${b} 敌方</span>`);
+ const v=P.veh;setT('waveLeft',(D.freezeT>0?'准备 '+Math.ceil(D.freezeT):'个人分 '+Math.round(MF.ps))+(v?'　'+(v.type==='tank'?'炮弹 ':'机枪弹 ')+Math.floor(MF.ammo.has(v)?MF.ammo.get(v):MF_AMMO[v.type]):'')+`<div class="tbar"><i class="a" style="width:${pc(a)}%"></i></div><div class="tbar"><i class="d" style="width:${pc(b)}%"></i></div>`);};}
+{const c0=clearDemo;clearDemo=function(){mfEnd();c0();};}
+/* 菜单 */
+(function(){const bfb=document.querySelector('#modes [data-m=bf]'),box=$('modes');if(!box)return;const b=document.createElement('button');b.type='button';b.dataset.m='mian';b.innerHTML='面<small>大地图占领战 · 载具与平板部署</small>';box.appendChild(b);
+ const pick=document.createElement('div');pick.id='mfGoalSel';pick.hidden=true;pick.style.cssText='display:flex;gap:6px;align-items:center;margin:8px 0;font-weight:700';pick.innerHTML='目标票数 '+[3300,1000,600].map(n=>'<button type="button" data-n="'+n+'" style="font:inherit;padding:5px 12px;border:1px solid rgba(255,255,255,.3);background:'+(n===3300?'#f7931e':'transparent')+';color:#fff">'+n+'</button>').join('');box.after(pick);
+ pick.addEventListener('click',e=>{const q=e.target.closest('button');if(!q)return;MF_TARGET=+q.dataset.n;pick.querySelectorAll('button').forEach(o=>o.style.background=o===q?'#f7931e':'transparent');});
+ b.addEventListener('click',()=>{if(bfb)bfb.click();MF_SEL=true;pick.hidden=false;box.querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b));const mw=$('mapWrap');if(mw)mw.hidden=true;const cb=$('clsBar');if(cb)cb.hidden=true;b.dispatchEvent(new CustomEvent('mfpick',{bubbles:true}));});
+ box.querySelectorAll('button').forEach(o=>{if(o!==b)o.addEventListener('click',()=>{MF_SEL=false;pick.hidden=true;b.classList.remove('on');});});})();
 showWeapon(0);
 requestAnimationFrame(frame);

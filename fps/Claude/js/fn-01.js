@@ -568,7 +568,7 @@ function vrmDie(m,dir){const v=m&&m.vrm;if(v&&v.zmFk){zmFkCorpse(m);return;}if(!
  // 倒地后骨骼离开了模型原点，按原包围球裁剪会整具消失
  root.traverse(o=>{if(o.isMesh)o.frustumCulled=false;});
  const gone=()=>{const b_=VRM_BODIES.indexOf(v.body);if(b_>=0)VRM_BODIES.splice(b_,1);scene.remove(root);root.children[0].children.forEach(o=>{if(o.isSkinnedMesh&&o.material!==VRM_OUT)o.material.dispose();});const i=VRM_DEAD.indexOf(gone);if(i>=0)VRM_DEAD.splice(i,1);};
- VRM_DEAD.push(gone);if(VRM_DEAD.length>12)VRM_DEAD[0]();if(!PUSH)setTimeout(gone,life*1000);}
+ VRM_DEAD.push(gone);if(VRM_DEAD.length>12)VRM_DEAD[0]();if(!PUSH)setTimeout(gone,(Game.mode==='demo'&&D.rule==='bomb'?8:20.5)*1000);}
 function vrmFPInit(){if(!VRMC)vrmInit();const D=(VRM_CUR||VRM_DATA).fp,V=THREE.Vector3,IT=(VRM_CUR||VRM_DATA).i32?Uint32Array:Uint16Array,dec=s=>{if(typeof s!=='string')return s.buffer;const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;};
  const g=new THREE.BufferGeometry(),A=(n,T,s,size,norm)=>g.setAttribute(n,new THREE.BufferAttribute(new T(dec(s)),size,norm));
  A('position',Float32Array,D.pos,3);A('normal',Int8Array,D.nor,3,true);A('uv',Uint16Array,D.uv,2,true);A('skinIndex',Uint8Array,D.j,4);A('skinWeight',Uint8Array,D.w,4,true);A('aPart',Uint8Array,D.c,1);

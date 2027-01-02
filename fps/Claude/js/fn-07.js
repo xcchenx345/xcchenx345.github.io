@@ -674,3 +674,46 @@ function bkxTick(dt){const K=D.bk;if(!K)return;if(BKX.on!==K){bkxClear();BKX.on=
   if(best){const x=best.x+rand(-3,3),z=best.z+rand(-3,3);bkxStrike('arty',new V3(x,bkxGround(x,z,best.y+3),z),'e');banner('敌方炮击！','离开红圈');bkxShout('incoming','炮击！找掩护！',true);}}
  if(Game.t<BKX.chg[D.side]&&Game.t>BKX.shout+1.5){const L=[['charge1','冲啊！跟我上！'],['follow','跟紧我，这边走！'],['cap','进点了！快进点！'],['flank','侧面！他们从侧面绕过来了！'],['reload','换弹！掩护我！']];const q=L[(Math.random()*L.length)|0];bkxShout(q[0],q[1]);}}
 function bkxClear(){BKX.sm.forEach(m=>m.sp.forEach(s=>scene.remove(s)));BKX.mk.forEach(m=>scene.remove(m.m));BKX.sh.forEach(s=>s.m&&scene.remove(s.m));BKX.sm.length=BKX.mk.length=BKX.sh.length=0;BKX.chg={atk:0,def:0};BKX.cd={smoke:0,arty:0,missile:0,charge:0};BKX.on=null;BKX.shout=0;BKX.ev={};BKX.own={};BKX.scan=0;if(BKX.aud){BKX.aud.pause();BKX.aud=null;}}
+function mfFree(x,z){for(let r=0;r<=8;r+=1)for(let k=0;k<(r?12:1);k++){const a=k/12*6.283+Math.random()*.5,q=[x+Math.cos(a)*r,z+Math.sin(a)*r],[i,j]=cellOf({x:q[0],z:q[1]});if(!blocked[i*GN+j])return q;}return [x,z];}
+/* 复活点：本方出生地，或已经占下、眼下没敌人的据点 */
+function mfPoints(team){const M=MAPS.mian,hz=M.hq[team==='atk'?0:1],own=team===D.side?1:-1;
+ const L=[{n:'基地',x:hz[0],z:hz[1],hq:true}];for(const f of FLAGS)if(f.own===own)L.push({n:f.name,x:f.x,z:f.z,f,hot:(own===1?f.en:f.pn)>0});return L;}
+/* 平板 */
+function mfUI(){let el=$('mfUI');if(el)return el;const st=document.createElement('style');st.textContent=`#mfUI{position:fixed;inset:0;pointer-events:none;z-index:31;color:#fff;font-weight:700}#mfUI[hidden],#mfTab[hidden],#mfOpen[hidden],#mfShop[hidden]{display:none!important}
+#mfOpen,#mfShop button,#mfBtns button{pointer-events:auto;font:inherit;font-weight:800;color:#fff;background:rgba(10,16,22,.82);border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:8px 12px}
+#mfOpen{position:absolute;right:14px;top:34%}#mfShop{position:absolute;left:50%;bottom:96px;transform:translateX(-50%);display:flex;gap:8px;white-space:nowrap}
+#mfTab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);pointer-events:auto;touch-action:none}
+#mfPad{display:flex;gap:12px;background:#15191d;border:3px solid #3b434b;border-radius:18px;padding:12px;box-shadow:0 12px 40px #000c;max-width:96vw;max-height:94vh}
+#mfCv{width:min(74vh,60vw,520px);height:min(74vh,60vw,520px);background:#222;border-radius:8px;touch-action:none;cursor:none}
+#mfBtns{display:flex;flex-direction:column;gap:8px;width:150px}#mfBtns b{font-size:15px}#mfBtns small{opacity:.65;font-weight:400}#mfBtns button:disabled{opacity:.4}
+#mfPen{position:fixed;width:10px;height:120px;margin:-118px 0 0 -5px;transform-origin:5px 118px;transform:rotate(32deg);background:linear-gradient(90deg,#d9dee3,#8f979e);border-radius:5px 5px 1px 1px;pointer-events:none;box-shadow:4px 6px 8px #0008;z-index:40}#mfPen:after{content:'';position:absolute;bottom:-7px;left:2px;border:3px solid transparent;border-top:7px solid #222}
+body.mf #mapWrap{display:none}`;document.head.appendChild(st);
+ const el2=document.createElement('div');el2.id='mfUI';el2.innerHTML='<button type="button" id="mfOpen">平板 (B)</button><div id="mfShop" hidden></div><div id="mfTab" hidden><div id="mfPad"><canvas id="mfCv" width="520" height="520"></canvas><div id="mfBtns"></div></div><div id="mfPen" hidden></div></div>';document.body.appendChild(el2);
+ $('mfOpen').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();mfOpenTab();});
+ const pen=e=>{const p=$('mfPen');p.hidden=false;p.style.left=e.clientX+'px';p.style.top=e.clientY+'px';};
+ $('mfTab').addEventListener('pointermove',pen);
+ $('mfCv').addEventListener('pointerdown',e=>{pen(e);const r=$('mfCv').getBoundingClientRect(),x=((e.clientX-r.left)/r.width)*232-116,z=((e.clientY-r.top)/r.height)*232-116;
+  let b=null,bd=16;for(const q of mfPoints(D.side)){const d=Math.hypot(q.x-x,q.z-z);if(d<bd){bd=d;b=q;}}if(b){MF.sel=b.n;SND.swap();mfDraw();}});
+ $('mfShop').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();e.stopPropagation();mfUpgrade(b.dataset.k);}});
+ $('mfBtns').addEventListener('pointerdown',e=>{const b=e.target.closest('button');e.stopPropagation();if(!b||b.disabled)return;const k=b.dataset.k;if(k==='close')mfClose();else mfDeploy(k);});
+ for(const ev of ['touchstart','touchmove','mousedown','click'])for(const id of ['mfTab','mfOpen','mfShop'])$(id).addEventListener(ev,e=>e.stopPropagation(),{passive:true});return el2;}
+function mfOpenTab(){if(!mfOn()||D.over||D.freezeT>0||Game.state!=='play'||MF.tab)return;if(P.veh){feed('先下载具',false);return;}
+ MF.tab=true;IN.fire=false;IN.ads=false;if(document.pointerLockElement)document.exitPointerLock();const L=mfPoints(D.side);
+ MF.sel=(P.dead?L[0]:L.slice().sort((a,b)=>Math.hypot(a.x-P.pos.x,a.z-P.pos.z)-Math.hypot(b.x-P.pos.x,b.z-P.pos.z))[0]).n;$('mfTab').hidden=false;mfDraw();}
+function mfClose(){if(!MF||!MF.tab)return;MF.tab=false;$('mfTab').hidden=true;$('mfPen').hidden=true;if(!isTouch&&Game.state==='play'&&!D.over)requestLock();}
+function mfDraw(){const cv=$('mfCv'),x=cv.getContext('2d'),W=cv.width,k=W/232,X=v=>(v+116)*k,M=MAPS.mian;
+ x.clearRect(0,0,W,W);x.drawImage(M.relief(),X(-HF_H),X(-HF_H),2*HF_H*k,2*HF_H*k);
+ const dot=(px,pz,r,c)=>{x.fillStyle=c;x.beginPath();x.arc(X(px),X(pz),r,0,7);x.fill();};
+ for(const s of M.sup){x.fillStyle=s.type==='veh'?'#ffc830':'#7be08a';x.fillRect(X(s.x)-4,X(s.z)-4,8,8);}
+ x.font='bold 17px sans-serif';x.textAlign='center';x.textBaseline='middle';
+ for(const f of FLAGS){dot(f.x,f.z,15,f.own===1?'#2f7fd6':f.own===-1?'#d8372a':'#aaa');x.fillStyle='#fff';x.fillText(f.name,X(f.x),X(f.z));}
+ const hz=M.hq[D.side==='atk'?0:1];x.fillStyle='#2f7fd6';x.fillRect(X(hz[0])-22,X(hz[1])-11,44,22);x.fillStyle='#fff';x.fillText('基地',X(hz[0]),X(hz[1]));
+ for(const a of allies)if(a.alive)dot(a.pos.x,a.pos.z,3,'#9fd0ff');
+ for(const v of VEH)if(v.alive&&v.friend){x.fillStyle='#d8f0ff';x.fillText(v.type==='tank'?'坦':'直',X(v.x),X(v.z));}
+ if(!P.dead)dot(P.pos.x,P.pos.z,5,'#fff');
+ const q=mfPoints(D.side).find(p=>p.n===MF.sel);if(q){x.strokeStyle='#ffd24a';x.lineWidth=3;x.beginPath();x.arc(X(q.x),X(q.z),22,0,7);x.stroke();}
+ const near=q&&(P.dead||Math.hypot(q.x-P.pos.x,q.z-P.pos.z)<60),wait=P.dead?Math.max(0,Math.ceil(D.pRes-Game.t)):0;
+ const btn=(id,t,s,ok)=>'<button type="button" data-k="'+id+'"'+(ok?'':' disabled')+'>'+t+'<br><small>'+s+'</small></button>';
+ const vb=(t,n)=>{const c=Math.max(0,Math.ceil(MF.cd[t]-Game.t));return btn(t,n,c?'冷却 '+c+' 秒':!near?'离得太远':q.hot?'那里正在交火':'投放到这里',!c&&near&&!q.hot&&!wait);};
+ const h='<b>'+(q?q.n:'请点选')+'</b><small>用笔点自己的据点或基地</small>'+(P.dead?btn('foot','步兵部署',wait?wait+' 秒后':q&&q.hot?'那里正在交火':'出发',!wait&&q&&!q.hot):'')+vb('tank','坦克')+vb('heli','直升机')+(P.dead?'':btn('close','收起平板','',true));
+ if(h!==MF.padH){MF.padH=h;$('mfBtns').innerHTML=h;}}
