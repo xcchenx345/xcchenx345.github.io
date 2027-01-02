@@ -71,6 +71,18 @@ body.cine #mm,body.inmenu #mm,body.inmenu #bigMap,body.spec #mm{display:none}
 .exMenu .mn-h{font-size:14px;margin-bottom:6px}.exMenu .mn-img{width:100%;aspect-ratio:220/160;background:#1b222a;display:block;cursor:grab;touch-action:none;user-select:none;margin-bottom:6px}.exMenu .mn-d{opacity:.7;margin-top:4px}.exMenu .mn-bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 #exLoot .it[data-tk],#exLoot .it[data-us],#exLoot .it[data-sf]{touch-action:none;user-select:none;-webkit-user-select:none}
 .exGhost{position:fixed;z-index:90;pointer-events:none;opacity:.88;box-sizing:border-box;border:1px solid #ffd24a;background:rgba(40,50,60,.85);display:flex;align-items:center;justify-content:center;padding:2px}.exGhost img{width:100%;height:100%;object-fit:contain}
+/* 手机上出击按钮固定在屏幕底部，地图缩小给它让位 */
+@media (pointer:coarse),(max-width:900px),(max-height:620px){
+ #exDrop{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+ #exDc{width:min(92vw,calc(100dvh - 210px))!important;height:min(92vw,calc(100dvh - 210px))!important}
+ #exDg{position:fixed!important;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:61;width:min(320px,calc(100vw - 32px));margin:0!important;min-height:52px;box-shadow:0 2px 14px #000}
+}
+@media (orientation:landscape) and (max-height:620px){
+ #exDrop{flex-wrap:nowrap!important;padding-bottom:14px!important}
+ #exDc{width:min(calc(100dvh - 28px),56vw)!important;height:min(calc(100dvh - 28px),56vw)!important}
+ #exDg{left:auto;transform:none;right:calc(14px + env(safe-area-inset-right,0px));width:min(300px,38vw)}
+ #exDrop>div{padding-bottom:70px;min-width:0!important}
+}
 .exDrop{position:absolute;pointer-events:none;box-sizing:border-box;border:2px solid;z-index:3}.exDrop.ok{border-color:#5fd37a;background:rgba(95,211,122,.25)}.exDrop.no{border-color:#e05a4a;background:rgba(224,90,74,.25)}
 .lt-bar{height:5px;background:rgba(255,255,255,.18);margin:-6px 0 10px}.lt-bar i{display:block;height:100%;background:#ffd24a}
 @media(max-width:760px){.hx-body,#exLoot{--cs:32px}.hx-body{flex-direction:column;gap:10px}.hx-col{min-width:0}.g8{grid-template-columns:repeat(6,minmax(40px,1fr))}.g7{grid-template-columns:repeat(7,minmax(34px,1fr))}.ec b{font-size:11px}.hx-top{gap:8px;padding:8px 10px}.hb{padding:6px 10px}.hb.go{padding:9px 28px}.g3{grid-template-columns:repeat(3,56px)}}
@@ -5149,7 +5161,7 @@ function exHubRender(){const d=$('exHub');if(!d)return;const st=EXS,P0=HUB;let h
   const conts=['pocket','rig','bag','safe'].map(c=>`<div class="hx-h">${EXCN[c]} <small>${gCells(st.cn[c])}/${exCap(c)} 格${c==='safe'?' · 阵亡不丢':''}</small></div>`+(exCap(c)?gridHTML(st.cn[c],exDim(c),c,sel&&sel.f===c?sel.i:-1):'<div class="hx-dd">未装备</div>')).join('');
   h+=`<div class="hx-col"><div class="hx-h">装备 <small>护甲 ${arm} · 头盔减伤 ${hm}%</small>${need?'<button class="hb sm" data-a="ticket">领取战备票</button>':''}</div><div class="hx-grid geq">${eqc('helmet','头盔')}${eqc('armor','护甲')}${eqc('gun','出击武器')}${eqc('rig','胸挂')}${eqc('bag','背包')}${eqc('safe','安全箱')}</div>${det}</div>
   <div class="hx-col"><div class="hx-h">携带 <small>${used}/${tot}</small></div>${conts}</div>
-  <div class="hx-col stc"><div class="hx-h">仓库 <small>${gCells(st.stash)}/${STDIM[0]*STDIM[1]} 格 · 价值 ${fmtY(exVal(st.stash))}</small> <button class="hb sm" data-a="sellall">卖出全部杂物</button> <button class="hb sm" data-a="rdbook">红色藏品图鉴</button></div>${gridHTML(st.stash,STDIM,'s',sel&&sel.f==='s'?sel.i:-1)}</div>`;
+  <div class="hx-col stc"><div class="hx-h">仓库 <small>${gCells(st.stash)}/${STDIM[0]*STDIM[1]} 格 · 价值 ${fmtY(exVal(st.stash))}</small> <button class="hb sm" data-a="sellall">卖出全部杂物</button> <button class="hb sm" data-a="rdbook">红色藏品图鉴</button> <button class="hb sm" data-a="redeem">兑换码</button></div>${gridHTML(st.stash,STDIM,'s',sel&&sel.f==='s'?sel.i:-1)}</div>`;
  } else if(HUB.tab==='asm'){
   const list=[];if(st.slot)list.push({f:'g',it:st.slot});st.stash.forEach((it,i)=>{if(EXI[it.k].wt)list.push({f:'s',i,it});});
   if(!HUB.gun||!list.some(q=>q.f===HUB.gun.f&&(q.f==='g'||q.i===HUB.gun.i)))HUB.gun=list[0]?{f:list[0].f,i:list[0].i}:null;
@@ -5206,6 +5218,7 @@ function exHubInit(){const d=$('exHub');if(!d||d._i)return;d._i=1;
    else if(a==='sellall'){let n=0;st.stash=st.stash.filter(it=>{const I=EXI[it.k];if(I.wt||I.at||I.use||I.g||I.r===4)return true;n+=sellP(it);return false;});st.coins+=n;HUB.sel=null;exSave();}
    else if(a==='ticket')exTicket();
    else if(a==='rdbook'){rdGallery();return;}
+   else if(a==='redeem'){rdCode();return;}
    else if(a==='look'){const q=sel&&hubGet(sel);if(q)rdOpen(q.k);return;}
    else if(sel){const it=hubGet(sel);
     if(a==='equip'&&it&&EXI[it.k].g&&sel.f==='s'){exEquip(sel.i);HUB.sel=null;}
@@ -5303,7 +5316,7 @@ const RDH_DATA={"pos":"+scJv+CEpT/MjwG946IIv8NUpj/4e+G89QYJv8IMpz/0X3u8kSUJv4QDp
 const RDH={mode:'vrm',k:null};try{if(localStorage.getItem('hgs-rdhand')==='box')RDH.mode='box';}catch(e){}
 const RDH_FG=['Index','Middle','Ring','Little'],RDH_J=['Proximal','Intermediate','Distal'];
 /* 每件藏品的握法：s=手长相对藏品大小，h=捏在从下往上的高度比例 */
-const RDH_GRIP={rd_medal:{s:1.15,h:.2},rd_watch:{s:1.1,h:.34},rd_seal:{s:.9,h:.26},rd_music:{s:.78,h:.28},rd_bell:{s:.7,h:.1},rd_wafer:{s:.72,h:.12}};
+const RDH_GRIP={rd_medal:{s:.95,h:.1},rd_watch:{s:1.1,h:.34},rd_seal:{s:.9,h:.26},rd_music:{s:.78,h:.28},rd_bell:{s:.7,h:.1},rd_wafer:{s:.72,h:.12}};
 function rdhVrm(side){const D=RDH_DATA,dec=s=>{const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer;},sg=side==='right'?1:-1;
  const g=new THREE.BufferGeometry(),P=new Float32Array(dec(D.pos)),all=new Uint16Array(dec(D.idx)),ix=[];for(let i=0;i<all.length;i+=3)if(P[all[i]*3]*sg>0)ix.push(all[i],all[i+1],all[i+2]);
  g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(new Int8Array(dec(D.nor)),3,true));
@@ -5363,6 +5376,76 @@ function rdhTick(V,m,now,dt,rise){if(!RDH.g)rdhMake();const R=V.R,G=RDH_GRIP[V.k
    set(cur.v-rub);});}}
 function vrmBasisR(F,N){const f=F.clone().normalize(),n=N.clone().addScaledVector(f,-N.dot(f)).normalize(),s=f.clone().cross(n);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f,n,s));}
 function rdhSwap(btn){RDH.mode=RDH.mode==='vrm'?'box':'vrm';try{localStorage.setItem('hgs-rdhand',RDH.mode);}catch(e){}rdhDrop();if(btn)btn.textContent=RDH.mode==='vrm'?'手：VRM':'手：方块';}
+/* ---- 局内端详：就在游戏画面里双手拿出来看（场景照常、可以走动）；开火、开镜、奔跑、挨打立刻收起 ---- */
+const RDL={on:false,i:0};
+function rdlList(){const X=EX.r;return X&&Game.state==='play'?[...X.bag,...X.safe].filter(q=>EXI[q.k]&&EXI[q.k].r===4).map(q=>q.k):[];}
+function rdlStop(){if(!RDL.on)return;RDL.on=false;vmScene.remove(RDL.V.g);document.body.classList.remove('rdl');if(RD.out){try{RD.out.disconnect();}catch(e){}RD.out=null;}const t=document.getElementById('rdlTag');if(t)t.remove();RDL.back=performance.now();}
+/* 顺序：收枪 → 用局内那双手把藏品拿起来 → 左右端详 → 做这件藏品自己的动作 → 放下 → 重新举枪 */
+function rdlStart(k){if(Game.state!=='play'||P.dead||P.down||P.veh||P.zip||!RED[k])return;rdClose();rdlStop();
+ const m=redModel(k),R=rdFit(m),size=new THREE.Box3().setFromObject(m).getSize(new V3()),g=new THREE.Group(),wr=new THREE.Group(),spin=new THREE.Group(),hands=new THREE.Group();
+ spin.add(m);wr.add(spin);const s=.095/R;wr.scale.setScalar(s);g.add(wr,hands);
+ const hx=Math.min(size.x/2*s,.08)*(k==='rd_medal'?.75:1),hy=-size.y/2*s*(k==='rd_medal'?.75:.55);
+ // 和持枪时一样的手：手套方块 + 袖子
+ for(const sg of [1,-1]){bx(hands,.05,.06,.09,M.glove,sg*(hx+.024),hy,.012,0,sg*.12,sg*.1);bx(hands,.058,.062,.26,M.sleeve,sg*(hx+.066),hy-.07,.113,.55,sg*.4,0);}
+ g.visible=false;vmScene.add(g);
+ RDL.V={k,m,g,wr,spin,hands,R,s,o:0,on:0};RDL.on=true;RDL.back=0;RDL.t0=RDL.last=performance.now();RDL.hp=P.hp;RDL.cur=P.cur;RDL.mT=P.meleeT;RDL.acted=false;RDL.dur=k==='rd_music'?12.4:8.6;
+ P.insp=false;IN.fire=false;IN.ads=false;document.body.classList.add('rdl');
+ const I=EXI[k],t=document.createElement('div');t.id='rdlTag';t.innerHTML=`<span>红色藏品 · ${I.y}</span><b>${I.n}</b><em>${fmtY(I.v)}</em><span>开火 / 瞄准 / 奔跑收起</span>`;document.body.appendChild(t);}
+function rdlToggle(){if(RDL.on){rdlStop();return;}const L=rdlList();if(!L.length){feed('背包里没有红色藏品',true);return;}rdlStart(L[RDL.i++%L.length]);}
+const rdlSm=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
+/* 画第一人称层：端详时临时把枪压下去或藏起来，画完还原 */
+function rdlRender(now){let down=0,hide=false;
+ if(RDL.on){const k=RDL.V.k;
+  if(Game.state!=='play'||P.dead||P.down||P.veh||P.zip||EX.lootOpen||P.reloading||P.swapT>0||IN.fire||IN.ads||P.sprinting||P.cur!==RDL.cur||P.meleeT!==RDL.mT||P.hp<RDL.hp-.5||(now-RDL.t0)/1000>RDL.dur)rdlStop();
+  else{RDL.hp=P.hp;const t=(now-RDL.t0)/1000;down=rdlSm(t/.35);hide=t>.35;rdlPose(now,t);}}
+ if(!RDL.on&&RDL.back){const u=(now-RDL.back)/260;if(u>=1)RDL.back=0;else down=1-rdlSm(u);}
+ const y=vmRoot.position.y,rx=vmRoot.rotation.x,vis=vmRoot.visible;
+ vmRoot.position.y=y-down*.42;vmRoot.rotation.x=rx-down*.7;if(hide)vmRoot.visible=false;
+ renderer.render(vmScene,vmCam);
+ vmRoot.position.y=y;vmRoot.rotation.x=rx;vmRoot.visible=vis;}
+function rdlPose(now,t0){const V=RDL.V,k=V.k,t=t0-.35,dt=Math.min(.05,(now-RDL.last)/1000),R=V.R,U=V.m.userData,sm=rdlSm;RDL.last=now;
+ V.g.visible=t>0;if(t<=0)return;const e=sm(t/.55)*(1-sm((t0-RDL.dur+.5)/.5));
+ const look=k==='rd_music'?-.35:0;
+ let yaw=-.3+1.4*sm((t-.8)/1.2)-2.2*sm((t-2)/1.2)+(look+1.1)*sm((t-3.1)/.6),pit=.2+Math.sin(t*1.7)*.04,py=0;
+ if(k==='rd_music')pit+=.4*sm((t-3.1)/.6);if(k==='rd_seal')pit+=.1*sm((t-3.1)/.6);
+ const at=t-3.5;if(at>0&&!RDL.acted){RDL.acted=true;V.on=1;if(k!=='rd_medal')rdSnd(k);}
+ if(k==='rd_medal')yaw+=Math.PI*sm(at/.7)-Math.PI*sm((at-2.6)/.7);
+ if(k==='rd_watch'||k==='rd_music'||k==='rd_wafer'){const g=at>0&&t0<RDL.dur-1.1?1:0;V.o+=(g-V.o)*Math.min(1,dt*5);}
+ if(k==='rd_seal'&&at>0)py=-Math.max(0,1-Math.abs(at-.6)/.18)*.035;
+ if(k==='rd_bell'&&at>0){const a=Math.sin(at*5.46)*.42*Math.max(0,1-at/3.8);U.bell.rotation.z=a;U.clap.rotation.z=-a*.7;}
+ if(k==='rd_music'&&V.o>.3){U.cyl.rotation.x=at*1.9;U.boat.rotation.y=at*1.1;}
+ if(k==='rd_wafer'){U.die.emissiveIntensity=.12+V.o*(.55+.25*Math.sin(now/260));U.wafer.rotation.y+=dt*V.o*1.4;if(V.o<.05)U.wafer.rotation.y*=.9;}
+ if(U.lid||k==='rd_watch')rdPose(U,V.o,t);
+ V.spin.rotation.y=yaw;V.wr.rotation.x=pit;V.wr.position.y=py;V.hands.position.y=py;
+ // 凑近一点看；走路跟着轻晃；竖屏时整体缩小
+ const spd=Math.min(1,Math.hypot(P.vel.x,P.vel.z)/4),near=sm((t-3)/.6),nar=Math.min(1,.45+innerWidth/innerHeight*.6);
+ V.g.scale.setScalar(nar);
+ V.g.position.set(Math.sin(P.bobPh||0)*.008*spd,-.092+near*.012+(e-1)*.42+Math.sin(now/900)*.003+Math.abs(Math.cos(P.bobPh||0))*.006*spd,-.58+near*.04);
+ V.g.rotation.set((1-e)*.5,0,Math.sin(now/1500)*.015);}
+function rdlButton(){let b=document.getElementById('bRd');const on=rdlList().length>0&&!P.dead&&!P.down&&!P.veh&&!EX.lootOpen;
+ if(!b){if(!on)return;b=document.createElement('button');b.id='bRd';b.type='button';b.textContent=matchMedia('(pointer:coarse)').matches?'端详藏品':'Y 端详藏品';
+  ['touchstart','touchend','mousedown','mouseup','click'].forEach(n=>b.addEventListener(n,e=>e.stopPropagation()));b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();rdlToggle();});document.body.appendChild(b);}
+ b.hidden=!on;}
+setInterval(rdlButton,300);
+document.addEventListener('keydown',e=>{if(e.code==='KeyY'&&!e.repeat&&!RD.open&&Game.state==='play'&&rdlList().length)rdlToggle();});
+/* ---- 兑换码：兑一件红色藏品，每人一次（单机记在本机浏览器里，和存档分开记，清存档不会重置） ---- */
+const RDC={code:'DUKOU2027',key:'hgs-redeem'};
+function rdcUsed(){try{return !!localStorage.getItem(RDC.key);}catch(e){return !!RDC.mem;}}
+function rdCode(){rdCss();let el=document.getElementById('rdc');if(el)el.remove();el=document.createElement('div');el.id='rdc';
+ const used=rdcUsed();
+ el.innerHTML=`<div class="rdc-box"><b>兑换码</b>${used?'<p>你已经兑换过了，每人只能兑换一次。</p><div class="rdc-row"><button data-c="x">关闭</button></div>':
+  '<p>输入兑换码，可以挑一件红色藏品。每人只能兑换一次。</p><input maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="在这里输入"><p class="rdc-msg" role="alert"></p><div class="rdc-row"><button class="pri" data-c="ok">兑换</button><button data-c="x">关闭</button></div>'}</div>`;
+ document.body.appendChild(el);
+ ['pointerdown','pointerup','click','touchstart','touchend','touchmove','mousedown','mouseup','wheel','keydown','keyup'].forEach(n=>el.addEventListener(n,e=>e.stopPropagation()));
+ const inp=el.querySelector('input'),msg=el.querySelector('.rdc-msg');
+ const check=()=>{if(rdcUsed()){el.remove();return;}if(inp.value.trim().toUpperCase()!==RDC.code){msg.textContent='兑换码不对，检查一下再试。';return;}
+  el.querySelector('.rdc-box').innerHTML=`<b>挑一件带走</b><p>只能挑一次，选好就进仓库。</p><div class="rdc-pick">${Object.keys(RED).map(k=>`<button data-k="${k}"><img alt="" src="${exIcon({k})}"><span>${EXI[k].n}</span><i>${fmtY(EXI[k].v)}</i></button>`).join('')}</div><p class="rdc-msg" role="alert"></p><div class="rdc-row"><button data-c="x">先不领</button></div>`;};
+ if(inp)inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.c==='x'){el.remove();return;}if(b.dataset.c==='ok'){check();return;}
+  const k=b.dataset.k;if(!k||rdcUsed())return;const it=mkI(k);
+  if(!(stashAdd(it)||rdRoom(it))){el.querySelector('.rdc-msg').textContent='仓库放不下，先腾点地方再来领。';return;}
+  RDC.mem=1;try{localStorage.setItem(RDC.key,k);}catch(x){}exSave();el.remove();rdFanfare();exHubRender();rdOpen(k);});}
 /* ===== 红色藏品：价值不菲、有来历，可以拿起来检视 ===== */
 var RD={tex:{},mat:{},r:null,sc:null,cam:null,open:null};
 const RED={
@@ -5510,9 +5593,9 @@ function rdInit(){if(RD.r!==null)return RD.r;try{const r=new THREE.WebGLRenderer
   RD.sc=sc;RD.cam=new THREE.PerspectiveCamera(30,1,.05,30);RD.r=r;}catch(e){RD.r=false;}return RD.r;}
 // 取景：按模型包围球摆相机
 function rdFit(m){const b=new THREE.Box3().setFromObject(m),c=b.getCenter(new V3()),s=b.getSize(new V3());m.position.sub(c);return Math.max(.2,s.length()/2);}
-function rdShot(k,w,h,yaw){const r=rdInit();if(!r)return '';const m=redModel(k),R=rdFit(m),wr=new THREE.Group();wr.add(m);if(RDH.g)RDH.g.visible=false;wr.rotation.set(.22,yaw===undefined?({rd_music:.55,rd_bell:.3,rd_wafer:.38,rd_seal:.6}[k]||.25):yaw,0,'XYZ');RD.sc.add(wr);
+function rdShot(k,w,h,yaw){const r=rdInit();if(!r)return '';const m=redModel(k),R=rdFit(m),wr=new THREE.Group();wr.add(m);if(RDH.g)RDH.g.visible=false;if(RDL.on)RDL.V.wr.visible=false;wr.rotation.set(.22,yaw===undefined?({rd_music:.55,rd_bell:.3,rd_wafer:.38,rd_seal:.6}[k]||.25):yaw,0,'XYZ');RD.sc.add(wr);
  r.setPixelRatio(1);r.setSize(w,h,false);const cam=RD.cam;cam.aspect=w/h;cam.updateProjectionMatrix();cam.position.set(0,0,R*.86/Math.sin(15*Math.PI/180)/Math.min(1,w/h));cam.lookAt(0,0,0);r.render(RD.sc,cam);
- const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(r.domElement,0,0);RD.sc.remove(wr);if(RDH.g)RDH.g.visible=true;if(RD.open)rdSize();return cv.toDataURL('image/png');}
+ const cv=document.createElement('canvas');cv.width=w;cv.height=h;cv.getContext('2d').drawImage(r.domElement,0,0);RD.sc.remove(wr);if(RDH.g)RDH.g.visible=true;if(RDL.on)RDL.V.wr.visible=true;if(RD.open)rdSize();return cv.toDataURL('image/png');}
 function rdIcon(k,rot){const I=EXI[k],w=(I.w||1)*128,h=(I.h||1)*128,u=rdShot(k,w,h);if(!u||!rot)return u;
  const m=redModel(k),r=rdInit();const R=rdFit(m),wr=new THREE.Group();wr.add(m);wr.rotation.set(.22,.4,0);RD.sc.add(wr);const s=new THREE.Group();s.add(wr);s.rotation.z=-Math.PI/2;RD.sc.add(s);r.setSize(h,w,false);const cam=RD.cam;cam.aspect=h/w;cam.updateProjectionMatrix();cam.position.set(0,0,R*.86/Math.sin(15*Math.PI/180)/Math.min(1,h/w));r.render(RD.sc,cam);const cv=document.createElement('canvas');cv.width=h;cv.height=w;cv.getContext('2d').drawImage(r.domElement,0,0);RD.sc.remove(s);if(RD.open)rdSize();return cv.toDataURL('image/png');}
 /* ---- 声音：钟声 / 八音盒 / 滴答 / 入手 ---- */
@@ -5528,6 +5611,14 @@ function rdFanfare(){try{initAudio();}catch(e){}[392,523.25,659.25,783.99].forEa
 function rdCss(){if(document.getElementById('rdCss'))return;const s=document.createElement('style');s.id='rdCss';s.textContent=`
 .it.r4,.ec.r4{border-color:#ff3b3b!important;background:radial-gradient(circle,rgba(255,70,50,.42),rgba(130,10,16,.38))!important;box-shadow:inset 0 0 8px rgba(255,80,60,.6)}
 .hx-dn.r4,.mn-h b.r4{color:#ff5a4a}
+#rdc{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(4,4,6,.78);color:#f3e9da;font:14px/1.6 system-ui,sans-serif;padding:16px}
+#rdc .rdc-box{width:min(440px,100%);max-height:100%;overflow:auto;background:#17100f;border:1px solid #6a3a34;padding:18px;text-align:center}#rdc .rdc-box>b{font-size:19px;color:#ff6a55}#rdc p{margin:8px 0}
+#rdc input{width:100%;box-sizing:border-box;font:700 18px system-ui,sans-serif;letter-spacing:.12em;text-align:center;padding:10px;background:#0b0808;color:#ffd97a;border:1px solid #6a5a44}#rdc .rdc-msg{min-height:1.6em;color:#ff8a70}
+#rdc button{font:700 14px system-ui,sans-serif;color:#f3e9da;background:rgba(255,255,255,.08);border:1px solid rgba(255,220,170,.4);padding:9px 20px;cursor:pointer}#rdc button.pri{background:#a8222a;border-color:#ff7a62}#rdc .rdc-row{display:flex;gap:10px;justify-content:center}
+#rdc .rdc-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}#rdc .rdc-pick button{padding:6px 2px;display:flex;flex-direction:column;align-items:center;font-size:12px}#rdc .rdc-pick img{width:100%;height:58px;object-fit:contain}#rdc .rdc-pick i{font-style:normal;color:#ffd97a}
+body.rdl #xh{visibility:hidden}
+#rdlTag{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:6;text-align:center;pointer-events:none;color:#f3e9da;font:12px/1.45 system-ui,sans-serif;text-shadow:0 1px 4px #000,0 0 8px #000;white-space:nowrap}#rdlTag b{display:block;font-size:17px;color:#ff6a55}#rdlTag em{display:block;font-style:normal;font-weight:800;color:#ffd97a}#rdlTag span{display:block;opacity:.8}
+#bRd{position:fixed;left:50%;transform:translateX(-50%);top:calc(96px + env(safe-area-inset-top,0px));z-index:7;font:700 13px system-ui,sans-serif;color:#fff;background:rgba(150,24,30,.78);border:1px solid #ff7a62;padding:7px 14px;touch-action:none}
 #rdView{position:fixed;inset:0;z-index:130;background:radial-gradient(ellipse at 50% 44%,#4a1c1c 0,#190c0e 48%,#07060a 100%);color:#f3e9da;font:14px/1.6 system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;animation:rdIn .25s ease}
 @keyframes rdIn{from{opacity:0}}
 #rdView canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;cursor:grab}
@@ -5633,7 +5724,7 @@ function exMenuOpen(src,it,x,y){exMenuClose();const X=EX.r,c=EX.lootC;if(!X||!it
  const W=d.getBoundingClientRect?innerWidth:800;m.style.left=Math.max(8,Math.min(innerWidth-250,x-100))+'px';m.style.top=Math.max(8,Math.min(innerHeight-330,y-40))+'px';
  m.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(!b)return;const a=b.dataset.mb;exMenuClose();
   const idx=src[1];
-  if(a==='look'){rdOpen(it.k);return;}
+  if(a==='look'){exLootClose();rdlStart(it.k);return;}
   if(a==='take'&&c)exLootTake(c,idx);
   else if(a==='use')exUse(it.k,true);
   else if(a==='equip')exRaidEquip(idx);
@@ -6290,7 +6381,7 @@ function frame(){
  if(ARM.on){armFrame(dt);return;}
  const _sa=SHK.length&&shkActive(),_hn=GQ>=2&&fires.length?heatPrep():(HEAT.length=0);
  if(_sa||_hn)shkRender();else{renderer.clear();renderer.render(scene,camera);}
- if(!P.dead&&Game.state!=='menu'){renderer.clearDepth();renderer.render(vmScene,vmCam);}
+ if(!P.dead&&Game.state!=='menu'){renderer.clearDepth();rdlRender(performance.now());}else rdlStop();
 }
 showWeapon(0);
 requestAnimationFrame(frame);
